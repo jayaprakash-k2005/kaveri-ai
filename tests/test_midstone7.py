@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import pytest
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableLambda
 from sqlalchemy import create_engine, text
 from sqlalchemy.pool import StaticPool
@@ -148,11 +148,13 @@ class _ScriptedToolModel:
         self.sequence = list(sequence)
         self.report = report
         self.calls = 0
+        self.seen_messages = []
 
     def bind_tools(self, tools):
         return self
 
     def invoke(self, messages):
+        self.seen_messages.append(list(messages))
         index = self.calls
         self.calls += 1
         if index < len(self.sequence):
@@ -181,6 +183,12 @@ def test_agent_enforces_tool_caps_and_persists_trace_json_and_sqlite(monkeypatch
     research_agent.tools = {"serpapi_search": search_tool, "wikipedia": wiki_tool}
 
     run = research_agent.run("Compare vector search approaches for this unit test.", "0025")
+    assert run["report"].startswith("Student number: 0025.")
+    assert any(isinstance(message, SystemMessage) and "Student number: 0025." in message.content
+               for message in model.seen_messages[0])
+    assert any(isinstance(message, HumanMessage) and
+               message.content == "Compare vector search approaches for this unit test."
+               for message in model.seen_messages[0])
     assert len(run["trace"]) == agent.MAX_TOOL_CALLS
     assert sum(step["tool"] == "serpapi_search" for step in run["trace"]) == agent.MAX_SEARCHES
     assert search_tool.calls == agent.MAX_SEARCHES
@@ -220,6 +228,7 @@ def test_submission_research_trace_has_student_number_and_valid_schema(trace_nam
     trace_file = json.loads(path.read_text(encoding="utf-8"))
     assert {"run_id", "task", "student_number", "report", "sources", "trace"} <= trace_file.keys()
     assert trace_file["student_number"] == "0025"
+    assert trace_file["report"].startswith("Student number: 0025.")
     assert len(trace_file["report"].split("\nSources", 1)[0].split()) >= 100
     assert len(trace_file["sources"]) >= 2
     assert all(urlparse(source).scheme == "https" and urlparse(source).netloc
@@ -228,3 +237,54 @@ def test_submission_research_trace_has_student_number_and_valid_schema(trace_nam
     assert "serpapi_search" in tools and "wikipedia" in tools
     assert len(tools) <= 6
     assert tools.count("serpapi_search") <= 2
+
+
+def test_research_trace_writer_preserves_agent_payload(monkeypatch):
+    import io
+    import run_g07
+
+    task_map = {"r1": "task one", "r2": "task two", "r3": "task three"}
+    payloads = {}
+    calls = []
+
+    class FakeResearchAgent:
+        def __init__(self, use_mcp=False):
+            pass
+
+        def run(self, task, student_number):
+            calls.append((task, student_number))
+            rid = next(key for key, value in task_map.items() if value == task)
+            payload = {
+                "run_id": f"run-{rid}", "task": task, "student_number": student_number,
+                "report": f"Student number: {student_number}.\n\nMock report body.",
+                "sources": ["https://example.org/a", "https://example.org/b"],
+                "trace": [
+                    {"step": 1, "tool": "serpapi_search", "input": {"query": task}},
+                    {"step": 2, "tool": "wikipedia", "input": {"query": task}},
+                ],
+            }
+            payloads[rid] = payload
+            return payload
+
+    written = {}
+
+    class CapturedFile(io.StringIO):
+        def __init__(self, path):
+            super().__init__()
+            self.path = path
+
+        def __exit__(self, *args):
+            written[self.path] = json.loads(self.getvalue())
+            self.close()
+            return False
+
+    monkeypatch.setattr(run_g07, "REGISTER", "0025")
+    monkeypatch.setattr(run_g07, "TASKS", task_map)
+    monkeypatch.setattr("src.agent.ResearchAgent", FakeResearchAgent)
+    monkeypatch.setattr(run_g07, "open", lambda path, mode, encoding: CapturedFile(path), raising=False)
+
+    run_g07.research()
+
+    assert calls == [(task_map[rid], "0025") for rid in task_map]
+    for rid in task_map:
+        assert written[f"traces/{rid}.json"] == payloads[rid]
