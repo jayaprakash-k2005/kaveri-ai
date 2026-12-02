@@ -106,6 +106,50 @@ def test_policy_retriever_filters_scores_and_rag_validates_citation(monkeypatch)
                       "citations": ["Leave_Policy.pdf"], "answer_days": 12, "refused": False}
 
 
+@pytest.mark.parametrize(("answer", "evidence"), [
+    ("12 days of paid sick leave", "Employees receive 12 days of paid sick leave per calendar year."),
+    ("12 paid sick leave days", "Employees receive 12 paid sick leave days per calendar year."),
+    ("12 days of paid sick leave", "Employees receive 12 paid sick leave days per calendar year."),
+    ("12 paid sick leave days", "Employees receive 12 days of paid sick leave per calendar year."),
+])
+def test_supported_days_accepts_both_word_orders(answer, evidence):
+    document = retriever.Document(page_content=evidence,
+                                  metadata={"source": "Leave_Policy.pdf", "page": 1})
+    assert retriever._supported_days("How many sick leave days do I get?", answer,
+                                     [document], ["Leave_Policy.pdf"]) == 12
+
+
+def test_supported_days_rejects_unsupported_number_and_leave_type():
+    sick_policy = retriever.Document(
+        page_content="Employees receive 12 days of paid sick leave per calendar year.",
+        metadata={"source": "Leave_Policy.pdf", "page": 1},
+    )
+    assert retriever._supported_days(
+        "How many sick leave days do I get?", "You get 13 days of paid sick leave.",
+        [sick_policy], ["Leave_Policy.pdf"],
+    ) is None
+
+    annual_policy = retriever.Document(
+        page_content="Employees receive 20 days of paid annual leave per calendar year.",
+        metadata={"source": "Leave_Policy.pdf", "page": 1},
+    )
+    assert retriever._supported_days(
+        "How many sick leave days do I get?", "You get 20 paid annual leave days.",
+        [annual_policy], ["Leave_Policy.pdf"],
+    ) is None
+
+
+def test_supported_days_requires_cited_evidence():
+    document = retriever.Document(
+        page_content="Employees receive 12 paid sick leave days per calendar year.",
+        metadata={"source": "Leave_Policy.pdf", "page": 1},
+    )
+    assert retriever._supported_days(
+        "How many sick leave days do I get?", "You get 12 paid sick leave days.",
+        [document], [],
+    ) is None
+
+
 def test_rag_refuses_when_retrieval_has_no_support(monkeypatch):
     monkeypatch.setattr(rag, "retrieve", lambda query, k: [])
     called = []
