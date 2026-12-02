@@ -1,4 +1,11 @@
 openai>=1.0
 python-dotenv>=1.0
 SQLAlchemy>=2.0
-pytest>=8.0
+numpy
+pypdf
+sentence-transformers
+faiss-cpu
+chromadb
+langchain-core>=0.3
+langchain-openai>=0.2
+pytest

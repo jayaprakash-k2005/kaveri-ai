@@ -1,8 +1,11 @@
 .env
-.venv/
-venv/
+.env.*
+!.env.example
+agent_history.db
+kaveri.db
+indexes/
 __pycache__/
 *.py[cod]
 .pytest_cache/
-run_log.jsonl
-kaveri.db
+.venv/
+venv/
