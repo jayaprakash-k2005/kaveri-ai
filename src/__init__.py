@@ -1,1 +1,1 @@
-"""Kaveri Exports assistant components."""
+"""Midstone 6 RAG implementation."""

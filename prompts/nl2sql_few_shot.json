@@ -1,0 +1,26 @@
+[
+  {
+    "question": "How many products are in the Handicrafts category?",
+    "sql": "SELECT COUNT(*) FROM products WHERE category = 'Handicrafts'"
+  },
+  {
+    "question": "What is the total revenue from orders placed in 2023?",
+    "sql": "SELECT ROUND(SUM(total_amount), 2) FROM orders WHERE order_date >= '2023-01-01' AND order_date < '2024-01-01'"
+  },
+  {
+    "question": "List the company names of customers in Canada.",
+    "sql": "SELECT company_name FROM customers WHERE country = 'Canada' ORDER BY company_name"
+  },
+  {
+    "question": "How many delivered orders were placed through the Distributor channel in 2024?",
+    "sql": "SELECT COUNT(*) FROM orders WHERE status = 'delivered' AND sales_channel = 'Distributor' AND order_date >= '2024-01-01' AND order_date < '2025-01-01'"
+  },
+  {
+    "question": "What was the revenue for each region in 2023?",
+    "sql": "SELECT r.region_name, ROUND(SUM(o.total_amount), 2) AS revenue FROM orders o JOIN customers c ON c.customer_id = o.customer_id JOIN regions r ON r.region_id = c.region_id WHERE o.order_date >= '2023-01-01' AND o.order_date < '2024-01-01' GROUP BY r.region_name ORDER BY revenue DESC"
+  },
+  {
+    "question": "How many units of Coir & Natural products were sold in 2024, excluding cancelled orders?",
+    "sql": "SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE p.category = 'Coir & Natural' AND o.status <> 'cancelled' AND o.order_date >= '2024-01-01' AND o.order_date < '2025-01-01'"
+  }
+]
