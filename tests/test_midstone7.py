@@ -181,6 +181,7 @@ def test_agent_enforces_tool_caps_and_persists_trace_json_and_sqlite(monkeypatch
     research_agent.tools = {"serpapi_search": search_tool, "wikipedia": wiki_tool}
 
     run = research_agent.run("Compare vector search approaches for this unit test.", "0025")
+    assert run["report"].startswith("Student number: 0025.")
     assert len(run["trace"]) == agent.MAX_TOOL_CALLS
     assert sum(step["tool"] == "serpapi_search" for step in run["trace"]) == agent.MAX_SEARCHES
     assert search_tool.calls == agent.MAX_SEARCHES
@@ -220,6 +221,7 @@ def test_submission_research_trace_has_student_number_and_valid_schema(trace_nam
     trace_file = json.loads(path.read_text(encoding="utf-8"))
     assert {"run_id", "task", "student_number", "report", "sources", "trace"} <= trace_file.keys()
     assert trace_file["student_number"] == "0025"
+    assert trace_file["report"].startswith("Student number: 0025.")
     assert len(trace_file["report"].split("\nSources", 1)[0].split()) >= 100
     assert len(trace_file["sources"]) >= 2
     assert all(urlparse(source).scheme == "https" and urlparse(source).netloc
