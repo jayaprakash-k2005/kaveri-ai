@@ -11,9 +11,9 @@ import sys
 from dotenv import load_dotenv
 
 load_dotenv()
-REGISTER = os.getenv("REGISTER", "0025")
-if REGISTER != "0025":
-    raise ValueError("REGISTER must be set to 0025 for this assignment.")
+REGISTER = os.getenv("REGISTER", "0025").strip()
+if not REGISTER:
+    raise ValueError("REGISTER must be set to the exact student number for this assignment.")
 
 TURNS = {
     "t1": "What was the total revenue from customers in Germany in 2024?",
