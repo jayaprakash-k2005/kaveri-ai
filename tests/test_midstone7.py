@@ -116,7 +116,7 @@ def test_rag_refuses_when_retrieval_has_no_support(monkeypatch):
     assert not called
 
 
-def _long_cited_report(search_url, wiki_url):
+def _long_cited_report(search_url, wiki_url, student_number=None):
     claims = [
         "Vector search retrieves semantically similar items from indexed representations",
         "The source describes the data as embeddings stored in a vector space",
@@ -129,8 +129,9 @@ def _long_cited_report(search_url, wiki_url):
         "The source also lists recommendation as a possible similarity search application",
         "These citations identify the retrieved evidence used to support this report",
     ]
-    return "\n".join(f"- {claim} [{search_url if i % 2 == 0 else wiki_url}]."
-                     for i, claim in enumerate(claims)) + f"\n\nSources\n{search_url}\n{wiki_url}"
+    report = "\n".join(f"- {claim} [{search_url if i % 2 == 0 else wiki_url}]."
+                        for i, claim in enumerate(claims)) + f"\n\nSources\n{search_url}\n{wiki_url}"
+    return f"Student number: {student_number}.\n\n{report}" if student_number else report
 
 
 class _FakeTool:
@@ -175,16 +176,17 @@ def test_agent_enforces_tool_caps_and_persists_trace_json_and_sqlite(monkeypatch
 
     # The model attempts nine tools: the third search and calls beyond six must not execute.
     sequence = ["serpapi_search"] * 3 + ["wikipedia"] * 6
-    model = _ScriptedToolModel(sequence, _long_cited_report(search_url, wiki_url))
+    model = _ScriptedToolModel(sequence, _long_cited_report(search_url, wiki_url, "TEST-0025"))
     database = create_engine("sqlite://", poolclass=StaticPool)
     monkeypatch.setattr(agent, "HISTORY_URL", "sqlite://")
     monkeypatch.setattr(agent, "create_engine", lambda *args, **kwargs: database)
     research_agent = agent.ResearchAgent(llm=model)
     research_agent.tools = {"serpapi_search": search_tool, "wikipedia": wiki_tool}
 
-    run = research_agent.run("Compare vector search approaches for this unit test.", "0025")
-    assert run["report"].startswith("Student number: 0025.")
-    assert any(isinstance(message, SystemMessage) and "Student number: 0025." in message.content
+    run = research_agent.run("Compare vector search approaches for this unit test.", "TEST-0025")
+    assert run["report"].startswith("Student number: TEST-0025.")
+    assert run["report"] == model.report
+    assert any(isinstance(message, SystemMessage) and "Student number: TEST-0025." in message.content
                for message in model.seen_messages[0])
     assert any(isinstance(message, HumanMessage) and
                message.content == "Compare vector search approaches for this unit test."
@@ -197,14 +199,14 @@ def test_agent_enforces_tool_caps_and_persists_trace_json_and_sqlite(monkeypatch
 
     decoded = json.loads(json.dumps(run))
     assert {"run_id", "task", "student_number", "report", "sources", "trace"} <= decoded.keys()
-    assert decoded["student_number"] == "0025"
+    assert decoded["student_number"] == "TEST-0025"
     assert len(agent.validate_report(decoded["report"], [search_url, wiki_url])) >= 2
 
     with database.connect() as connection:
         assert connection.execute(text("SELECT COUNT(*) FROM runs")).scalar_one() == 1
         saved = connection.execute(text("SELECT task, student_number, report FROM runs WHERE run_id=:id"),
                                    {"id": run["run_id"]}).one()
-        assert saved.task == run["task"] and saved.student_number == "0025"
+        assert saved.task == run["task"] and saved.student_number == "TEST-0025"
         assert saved.report == run["report"]
         records = connection.execute(text(
             "SELECT step_no, tool, input, output FROM steps WHERE run_id=:id ORDER BY step_no"
@@ -222,13 +224,60 @@ def test_report_validator_rejects_unreturned_citation():
         agent.validate_report(report, allowed)
 
 
+def test_report_validator_accepts_citation_after_sentence_punctuation():
+    search_url = "https://example.org/search"
+    wiki_url = "https://en.wikipedia.org/wiki/example"
+    report = _long_cited_report(search_url, wiki_url)
+    report = report.replace(f" [{search_url}].", f". [{search_url}]")
+    report = report.replace(f" [{wiki_url}].", f". [{wiki_url}]")
+    assert set(agent.validate_report(report, [search_url, wiki_url])) == {search_url, wiki_url}
+
+
+def test_agent_retries_model_generated_report_until_validation_passes():
+    search_url = "https://example.org/vector-search"
+    wiki_url = "https://en.wikipedia.org/wiki/Vector_search"
+    valid_report = _long_cited_report(search_url, wiki_url, "TEST-0025")
+
+    class RevisionModel:
+        def __init__(self):
+            self.prompts = []
+
+        def invoke(self, messages):
+            self.prompts.append(messages)
+            if len(self.prompts) == 1:
+                short_report = (f"Student number: TEST-0025.\n\n- A short cited fact [{search_url}]."
+                                f"\n\nSources\n{search_url}\n{wiki_url}")
+                return AIMessage(content=short_report)
+            return AIMessage(content=valid_report)
+
+    model = RevisionModel()
+    research_agent = agent.ResearchAgent(llm=model)
+    result = research_agent._revise_report(
+        "Compare vector database approaches.",
+        [{"tool": "serpapi_search", "input": {"query": "vector databases"}}],
+        [json.dumps({"title": "Evidence", "link": search_url, "snippet": "Vector retrieval."})],
+        [search_url, wiki_url],
+        "TEST-0025",
+        "Model response was shorter than required",
+    )
+
+    assert result == valid_report
+    assert len(model.prompts) == 2
+    assert "Student number: TEST-0025." in model.prompts[0][-1].content
+    assert "Student number: TEST-0025." in model.prompts[1][-1].content
+    assert "Research report is shorter than the required 100 words" in model.prompts[1][-1].content
+    assert len(agent.validate_report(result, [search_url, wiki_url])) >= 2
+
+
 @pytest.mark.parametrize("trace_name", ["r1.json", "r2.json", "r3.json"])
 def test_submission_research_trace_has_student_number_and_valid_schema(trace_name):
+    import run_g07
+
     path = Path(__file__).resolve().parents[1] / "traces" / trace_name
     trace_file = json.loads(path.read_text(encoding="utf-8"))
     assert {"run_id", "task", "student_number", "report", "sources", "trace"} <= trace_file.keys()
-    assert trace_file["student_number"] == "0025"
-    assert trace_file["report"].startswith("Student number: 0025.")
+    assert trace_file["student_number"] == run_g07.REGISTER
+    assert trace_file["report"].startswith(f"Student number: {run_g07.REGISTER}.")
     assert len(trace_file["report"].split("\nSources", 1)[0].split()) >= 100
     assert len(trace_file["sources"]) >= 2
     assert all(urlparse(source).scheme == "https" and urlparse(source).netloc
@@ -278,13 +327,13 @@ def test_research_trace_writer_preserves_agent_payload(monkeypatch):
             self.close()
             return False
 
-    monkeypatch.setattr(run_g07, "REGISTER", "0025")
+    monkeypatch.setattr(run_g07, "REGISTER", "TEST-0025")
     monkeypatch.setattr(run_g07, "TASKS", task_map)
     monkeypatch.setattr("src.agent.ResearchAgent", FakeResearchAgent)
     monkeypatch.setattr(run_g07, "open", lambda path, mode, encoding: CapturedFile(path), raising=False)
 
     run_g07.research()
 
-    assert calls == [(task_map[rid], "0025") for rid in task_map]
+    assert calls == [(task_map[rid], "TEST-0025") for rid in task_map]
     for rid in task_map:
         assert written[f"traces/{rid}.json"] == payloads[rid]
