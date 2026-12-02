@@ -1,5 +1,7 @@
 import json
 import sqlite3
+from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
@@ -210,3 +212,19 @@ def test_report_validator_rejects_unreturned_citation():
     report = _long_cited_report(*allowed).replace(allowed[0], "https://evil.example/fake", 1)
     with pytest.raises(ValueError, match="not returned"):
         agent.validate_report(report, allowed)
+
+
+@pytest.mark.parametrize("trace_name", ["r1.json", "r2.json", "r3.json"])
+def test_submission_research_trace_has_student_number_and_valid_schema(trace_name):
+    path = Path(__file__).resolve().parents[1] / "traces" / trace_name
+    trace_file = json.loads(path.read_text(encoding="utf-8"))
+    assert {"run_id", "task", "student_number", "report", "sources", "trace"} <= trace_file.keys()
+    assert trace_file["student_number"] == "0025"
+    assert len(trace_file["report"].split("\nSources", 1)[0].split()) >= 100
+    assert len(trace_file["sources"]) >= 2
+    assert all(urlparse(source).scheme == "https" and urlparse(source).netloc
+               for source in trace_file["sources"])
+    tools = [step["tool"] for step in trace_file["trace"]]
+    assert "serpapi_search" in tools and "wikipedia" in tools
+    assert len(tools) <= 6
+    assert tools.count("serpapi_search") <= 2
