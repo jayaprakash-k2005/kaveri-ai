@@ -1,16 +1,14 @@
 {
-  "run_id": "4b9b2baa00694b508fbc8f670575b749",
+  "run_id": "88837031352e47b9910e60d939822d99",
   "task": "Research vector databases and compare three approaches, citing sources.",
   "student_number": "0025",
-  "report": "Student number: 0025.\n\n- A vector database stores and retrieves data embeddings in vector space, which supports similarity-oriented lookup rather than only row and column access [https://en.wikipedia.org/wiki/Vector_database].\n- IBM describes vector databases as representing data points with dense vectors instead of the rows and columns used by conventional databases [https://www.ibm.com/think/topics/vector-database].\n- Azure’s overview distinguishes semantic retrieval, which uses meaning and context, from traditional keyword matching [https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database].\n- Couchbase presents a layered architecture organized around embeddings, indexing, retrieval, and storage [https://www.couchbase.com/blog/vector-databases/].\n- A third approach is a focused approximate-nearest-neighbor library, such as hnswlib, rather than a complete database product [https://github.com/nmslib/hnswlib].\n- The hnswlib project describes itself as a header-only C++ HNSW implementation with Python bindings and support for insertions and updates [https://github.com/nmslib/hnswlib].\n- Its graph-based HNSW method is also described as a way to perform fast approximate-nearest-neighbor search [https://zilliz.com/learn/learn-hnswlib-graph-based-library-for-fast-anns].\n- These sources therefore show three useful comparison levels: a vector store, a layered database architecture, and a specialized indexing library [https://www.couchbase.com/blog/vector-databases/].\n- The retrieved Wikipedia overview lists similarity search, semantic search, recommendations, and retrieval-augmented generation among vector database use cases [https://en.wikipedia.org/wiki/Vector_database].\n- Selection depends on whether the requirement centers on managed storage and retrieval layers or a narrower in-memory search component [https://milvus.io/blog/getting-started-with-hnswlib.md].\n\nSources\nhttps://en.wikipedia.org/wiki/Vector_database\nhttps://www.ibm.com/think/topics/vector-database\nhttps://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database\nhttps://www.couchbase.com/blog/vector-databases/\nhttps://github.com/nmslib/hnswlib\nhttps://zilliz.com/learn/learn-hnswlib-graph-based-library-for-fast-anns\nhttps://milvus.io/blog/getting-started-with-hnswlib.md",
+  "report": "Student number: 0025.\n- Vector databases use dense vectors to represent data points, differing from traditional row and column structures [https://www.ibm.com/think/topics/vector-database].\n- They retrieve results based on meaning and context, not just exact matches [https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database].\n- Vector databases implement approximate nearest neighbor algorithms for semantic search [https://en.wikipedia.org/wiki/Vector_database].\n- They are used in similarity search, semantic search, and recommendations engines [https://en.wikipedia.org/wiki/Vector_database].\n- Vector database architecture includes embeddings, indexing, retrieval, and storage layers [https://www.couchbase.com/blog/vector-databases/].\n- Embeddings convert text, images, or other data into high-dimensional vectors [https://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-].\n- Hnswlib is a C++ implementation of the Hierarchical Navigable Small World (HNSW) algorithm for approximate nearest neighbor search [https://github.com/nmslib/hnswlib/issues/97].\n- Hnswlib is lightweight, header-only, and has interfaces for C++, Python, and R [https://github.com/generall/cat_hnswlib].\n\nSources\nhttps://www.ibm.com/think/topics/vector-database\nhttps://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database\nhttps://en.wikipedia.org/wiki/Vector_database\nhttps://www.couchbase.com/blog/vector-databases/\nhttps://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-",
   "sources": [
-    "https://en.wikipedia.org/wiki/Vector_database",
     "https://www.ibm.com/think/topics/vector-database",
     "https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database",
+    "https://en.wikipedia.org/wiki/Vector_database",
     "https://www.couchbase.com/blog/vector-databases/",
-    "https://github.com/nmslib/hnswlib",
-    "https://zilliz.com/learn/learn-hnswlib-graph-based-library-for-fast-anns",
-    "https://milvus.io/blog/getting-started-with-hnswlib.md"
+    "https://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-"
   ],
   "trace": [
     {
@@ -31,7 +29,7 @@
       "step": 3,
       "tool": "serpapi_search",
       "input": {
-        "query": "Hnswlib"
+        "query": "Hnswlib approach"
       }
     }
   ]

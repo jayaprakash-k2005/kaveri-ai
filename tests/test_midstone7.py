@@ -116,7 +116,7 @@ def test_rag_refuses_when_retrieval_has_no_support(monkeypatch):
     assert not called
 
 
-def _long_cited_report(search_url, wiki_url):
+def _long_cited_report(search_url, wiki_url, student_number=None):
     claims = [
         "Vector search retrieves semantically similar items from indexed representations",
         "The source describes the data as embeddings stored in a vector space",
@@ -129,8 +129,9 @@ def _long_cited_report(search_url, wiki_url):
         "The source also lists recommendation as a possible similarity search application",
         "These citations identify the retrieved evidence used to support this report",
     ]
-    return "\n".join(f"- {claim} [{search_url if i % 2 == 0 else wiki_url}]."
-                     for i, claim in enumerate(claims)) + f"\n\nSources\n{search_url}\n{wiki_url}"
+    report = "\n".join(f"- {claim} [{search_url if i % 2 == 0 else wiki_url}]."
+                        for i, claim in enumerate(claims)) + f"\n\nSources\n{search_url}\n{wiki_url}"
+    return f"Student number: {student_number}.\n\n{report}" if student_number else report
 
 
 class _FakeTool:
@@ -175,7 +176,7 @@ def test_agent_enforces_tool_caps_and_persists_trace_json_and_sqlite(monkeypatch
 
     # The model attempts nine tools: the third search and calls beyond six must not execute.
     sequence = ["serpapi_search"] * 3 + ["wikipedia"] * 6
-    model = _ScriptedToolModel(sequence, _long_cited_report(search_url, wiki_url))
+    model = _ScriptedToolModel(sequence, _long_cited_report(search_url, wiki_url, "0025"))
     database = create_engine("sqlite://", poolclass=StaticPool)
     monkeypatch.setattr(agent, "HISTORY_URL", "sqlite://")
     monkeypatch.setattr(agent, "create_engine", lambda *args, **kwargs: database)
@@ -184,6 +185,7 @@ def test_agent_enforces_tool_caps_and_persists_trace_json_and_sqlite(monkeypatch
 
     run = research_agent.run("Compare vector search approaches for this unit test.", "0025")
     assert run["report"].startswith("Student number: 0025.")
+    assert run["report"] == model.report
     assert any(isinstance(message, SystemMessage) and "Student number: 0025." in message.content
                for message in model.seen_messages[0])
     assert any(isinstance(message, HumanMessage) and
@@ -220,6 +222,15 @@ def test_report_validator_rejects_unreturned_citation():
     report = _long_cited_report(*allowed).replace(allowed[0], "https://evil.example/fake", 1)
     with pytest.raises(ValueError, match="not returned"):
         agent.validate_report(report, allowed)
+
+
+def test_report_validator_accepts_citation_after_sentence_punctuation():
+    search_url = "https://example.org/search"
+    wiki_url = "https://en.wikipedia.org/wiki/example"
+    report = _long_cited_report(search_url, wiki_url)
+    report = report.replace(f" [{search_url}].", f". [{search_url}]")
+    report = report.replace(f" [{wiki_url}].", f". [{wiki_url}]")
+    assert set(agent.validate_report(report, [search_url, wiki_url])) == {search_url, wiki_url}
 
 
 @pytest.mark.parametrize("trace_name", ["r1.json", "r2.json", "r3.json"])
