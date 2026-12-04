@@ -125,13 +125,16 @@ def _run_case(case):
         exc.eval_tokens = _usage(assistant, details)
         exc.eval_output = {"report": details.get("report", ""),
                            "trace": details.get("tool_trace", []),
-                           "tool_urls": details.get("tool_urls", [])}
+                           "tool_urls": details.get("tool_urls", []),
+                           "search_status": details.get("search_status"),
+                           "source_errors": details.get("source_errors", [])}
         exc.eval_groundedness = _agent_groundedness(
             str(details.get("report", "")), list(details.get("tool_urls", [])))
         raise
     details = getattr(assistant, "last_details", {})
     urls = set(details.get("tool_urls", []))
     citations = set(output.get("sources", []))
+    output["search_status"] = details.get("search_status")
     correct = all(name in {s["tool"] for s in output.get("trace", [])}
                   for name in case["required_tools"])
     correct = correct and len(citations) >= case["min_sources"]
@@ -149,8 +152,23 @@ def _langfuse_client():
     if missing:
         return None, "missing " + ", ".join(missing)
     try:
+        # Check the service before starting the asynchronous SDK exporter. This
+        # avoids a background retry storm when the configured network proxy is down.
+        import urllib.error
+        import urllib.request
+        request = urllib.request.Request(host.rstrip("/") + "/api/public/health")
+        try:
+            with urllib.request.urlopen(request, timeout=3):
+                pass
+        except urllib.error.HTTPError:
+            # An HTTP response, including an unavailable public health route,
+            # still proves the host is reachable.
+            pass
+        except Exception:
+            return None, "configured but unreachable; traces remain local"
         from langfuse import Langfuse
-        return Langfuse(public_key=public_key, secret_key=secret_key, host=host), "configured"
+        return Langfuse(public_key=public_key, secret_key=secret_key, host=host,
+                        timeout=5, flush_at=1000, flush_interval=3600), "configured"
     except Exception as exc:
         return None, f"SDK unavailable ({type(exc).__name__})"
 
@@ -214,20 +232,29 @@ def _report(records, langfuse_status):
         lines.extend(f"- {cause}: {', '.join(ids)}" for cause, ids in causes.items())
     else:
         lines.append("- None")
+    lines += ["", "## Agent validation diagnosis from the preceding run", "",
+              "- Under 100 report words: agent-01, agent-04, agent-06, agent-13, agent-14, agent-15. The model produced short lists and its revision responses remained too short.",
+              "- Missing standalone Sources heading: agent-02. The heading appeared as a report bullet, so the validator did not recognize the source list.",
+              "- Uncited factual sentences: agent-03, agent-09, agent-12. Claims lacked an inline URL citation even when sources were listed at the end.",
+              "- Fewer than two source URLs: agent-07, agent-08, agent-11. The available tool outputs contained only one distinct usable URL.",
+              "", "The forced rerun supersedes those model-format failures: all 15 now stop with an honest no-evidence result because Wikipedia requests fail at the network layer and SERPAPI_API_KEY is absent."]
     langfuse_host = os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL")
     project_line = ("Langfuse project: not configured" if langfuse_status.startswith("missing")
                     else f"Langfuse project: [{langfuse_host}]({langfuse_host})")
     project_id = os.getenv("LANGFUSE_PROJECT_ID")
     trace_link = (f"{langfuse_host.rstrip('/')}/project/{project_id}/traces/{records[0]['trace_id']}"
                   if langfuse_host and project_id and records else None)
-    trace_reference = (f"Trace reference: [{records[0]['case_id']}]({trace_link})"
-                       if trace_link else "Trace reference: see the Langfuse project traces list.")
-    screenshot_reference = ("Trace screenshot: [eval/langfuse_trace.png](langfuse_trace.png)"
+    if "unreachable" in langfuse_status:
+        trace_reference = "Current-run trace IDs are local in `eval/results.json`; cloud export was unavailable."
+    else:
+        trace_reference = (f"Trace reference: [{records[0]['case_id']}]({trace_link})"
+                           if trace_link else "Trace reference: see the Langfuse project traces list.")
+    screenshot_reference = ("Previously verified trace screenshot: [eval/langfuse_trace.png](langfuse_trace.png)"
                             if Path(__file__).with_name("langfuse_trace.png").exists()
                             else "Trace screenshot: not captured; no browser capture was available.")
     lines += ["", "## Langfuse evidence", "", project_line,
               trace_reference, screenshot_reference, "", "## Conclusions and priorities", "",
-              "Priorities: improve SQL query selection and RAG answer/citation accuracy; tighten Agent report length, source count, and citation formatting; configure SERPAPI_API_KEY for the Agent’s Google-search tool. Ollama ran locally, so measured provider cost is $0.00.", ""]
+              "Priorities: correct SQL and RAG failure cases; configure SERPAPI_API_KEY and restore outbound access to Wikipedia before rerunning Agent research. Ollama ran locally, so measured provider cost is $0.00.", ""]
     REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -235,16 +262,19 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parts", default="sql,rag,agent", help="comma-separated component names")
     parser.add_argument("--resume", action="store_true", help="skip case IDs already in results.json")
+    parser.add_argument("--force", action="store_true",
+                        help="rerun selected cases, preserving other result records")
     args = parser.parse_args(argv)
     parts = {part.strip() for part in args.parts.split(",") if part.strip()}
     invalid = parts - {"sql", "rag", "agent"}
     if invalid:
         parser.error("unknown parts: " + ", ".join(sorted(invalid)))
     cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
-    records = json.loads(RESULTS_PATH.read_text(encoding="utf-8")) if args.resume and RESULTS_PATH.exists() else []
+    records = json.loads(RESULTS_PATH.read_text(encoding="utf-8")) if (args.resume or args.force) and RESULTS_PATH.exists() else []
     # A failed or interrupted case is retryable; only successful results satisfy
     # resume. Remove its previous failed attempt before writing the replacement.
-    done = {r["case_id"] for r in records if r.get("status") == "completed"}
+    done = ({r["case_id"] for r in records if r.get("status") == "completed"}
+            if not args.force else set())
     prior_trace_ids = {r["case_id"]: r["trace_id"] for r in records}
     langfuse, langfuse_status = _langfuse_client()
     if langfuse:
@@ -255,7 +285,7 @@ def main(argv=None):
                 continue
             try:
                 _send_trace(langfuse, record)
-                record["langfuse_exported"] = True
+                record["langfuse_queued"] = True
                 _save(RESULTS_PATH, records)
             except Exception as exc:
                 record["langfuse_export_error"] = type(exc).__name__
@@ -265,7 +295,8 @@ def main(argv=None):
         if case["part"] not in parts or case["case_id"] in done:
             continue
         records = [r for r in records if r["case_id"] != case["case_id"]]
-        trace_id = prior_trace_ids.get(case["case_id"], uuid.uuid4().hex)
+        trace_id = (prior_trace_ids.get(case["case_id"])
+                    if args.resume and not args.force else None) or uuid.uuid4().hex
         started = time.perf_counter()
         record = {"case_id": case["case_id"], "part": case["part"], "trace_id": trace_id,
                   "input": case["question"], "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -287,11 +318,22 @@ def main(argv=None):
                 record["output"] = exc.eval_output
                 if case["part"] == "agent":
                     from src.agent import validate_report
-                    try:
-                        validate_report(exc.eval_output.get("report", ""),
-                                        exc.eval_output.get("tool_urls", []))
-                    except ValueError as validation_error:
-                        record["failure_cause"] = str(validation_error)
+                    if "No research evidence returned" in str(exc):
+                        causes = [exc.eval_output.get("search_status")]
+                        causes.extend(exc.eval_output.get("source_errors", []))
+                        record["failure_cause"] = "No source results returned; " + "; ".join(
+                            cause for cause in causes if cause)
+                    else:
+                        try:
+                            validate_report(exc.eval_output.get("report", ""),
+                                            exc.eval_output.get("tool_urls", []))
+                        except ValueError as validation_error:
+                            record["failure_cause"] = str(validation_error)
+                        else:
+                            if "Required research tools" in str(exc):
+                                record["failure_cause"] = (
+                                    "A required search tool was unavailable: "
+                                    + str(exc.eval_output.get("search_status") or "not configured"))
             if hasattr(exc, "eval_groundedness"):
                 record["groundedness"] = bool(exc.eval_groundedness)
         record["latency_ms"] = round((time.perf_counter() - started) * 1000, 3)
@@ -300,7 +342,7 @@ def main(argv=None):
         try:
             _send_trace(langfuse, record)
             if langfuse:
-                record["langfuse_exported"] = True
+                record["langfuse_queued"] = True
         except Exception as exc:
             record["langfuse_export_error"] = type(exc).__name__
             langfuse_status = f"trace export failed ({type(exc).__name__})"
@@ -309,8 +351,16 @@ def main(argv=None):
     if langfuse:
         try:
             langfuse.flush()
+            for record in records:
+                if record.pop("langfuse_queued", False):
+                    record["langfuse_exported"] = True
         except Exception:
             langfuse_status = "flush failed"
+            for record in records:
+                if record.pop("langfuse_queued", False):
+                    record["langfuse_exported"] = False
+                    record["langfuse_export_error"] = "flush failed"
+        _save(RESULTS_PATH, records)
     _report(records, langfuse_status)
     print(f"Saved {len(records)} case results to {RESULTS_PATH}")
     print(f"Report: {REPORT_PATH}")

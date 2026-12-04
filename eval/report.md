@@ -6,34 +6,40 @@ The runner executes the case prompts against the project SQL, RAG and agent comp
 
 ## Results
 
-Langfuse: configured
+Langfuse: configured but unreachable; traces remain local
 
 | Part | Cases | Completed | Correct | Grounded |
 |---|---:|---:|---:|---:|
 | sql | 15 | 15 | 53.3% | n/a |
 | rag | 15 | 15 | 60.0% | 60.0% |
-| agent | 15 | 2 | 13.3% | 60.0% |
+| agent | 15 | 0 | 0.0% | 0.0% |
 
-Average latency (all attempts): 40652.57 ms
-Nearest-rank p95 latency (all attempts): 114105.95 ms
+Average latency (all attempts): 14415.63 ms
+Nearest-rank p95 latency (all attempts): 29261.11 ms
 Total cost: $0.00000000 USD
-Token totals: 74239 input, 13978 output
+Token totals: 40490 input, 4513 output
 
 ## Failures grouped by cause
 
 - Generated SQL result differed from the gold query rows: sql-03, sql-04, sql-06, sql-07, sql-10, sql-13, sql-14
 - Refusal, citation, or required answer terms did not match: rag-02, rag-03, rag-04, rag-05, rag-06, rag-07
-- Research report is shorter than the required 100 words: agent-01, agent-04, agent-06, agent-13, agent-14, agent-15
-- Research report must end with a "Sources" section: agent-02
-- Every factual sentence must include a source URL: agent-03, agent-09, agent-12
-- Research report must list at least two source URLs: agent-07, agent-08, agent-11
+- No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError): agent-01, agent-02, agent-03, agent-04, agent-05, agent-06, agent-07, agent-08, agent-09, agent-10, agent-11, agent-12, agent-13, agent-14, agent-15
+
+## Agent validation diagnosis from the preceding run
+
+- Under 100 report words: agent-01, agent-04, agent-06, agent-13, agent-14, agent-15. The model produced short lists and its revision responses remained too short.
+- Missing standalone Sources heading: agent-02. The heading appeared as a report bullet, so the validator did not recognize the source list.
+- Uncited factual sentences: agent-03, agent-09, agent-12. Claims lacked an inline URL citation even when sources were listed at the end.
+- Fewer than two source URLs: agent-07, agent-08, agent-11. The available tool outputs contained only one distinct usable URL.
+
+The forced rerun supersedes those model-format failures: all 15 now stop with an honest no-evidence result because Wikipedia requests fail at the network layer and SERPAPI_API_KEY is absent.
 
 ## Langfuse evidence
 
 Langfuse project: [https://cloud.langfuse.com](https://cloud.langfuse.com)
-Trace reference: [sql-01](https://cloud.langfuse.com/project/cmx8r3e7901bgad0jfhov28yp/traces/e2a49cb8fe584f9c8c9e7a5abbe519e9)
-Trace screenshot: [eval/langfuse_trace.png](langfuse_trace.png)
+Current-run trace IDs are local in `eval/results.json`; cloud export was unavailable.
+Previously verified trace screenshot: [eval/langfuse_trace.png](langfuse_trace.png)
 
 ## Conclusions and priorities
 
-Priorities: improve SQL query selection and RAG answer/citation accuracy; tighten Agent report length, source count, and citation formatting; configure SERPAPI_API_KEY for the Agent’s Google-search tool. Ollama ran locally, so measured provider cost is $0.00.
+Priorities: correct SQL and RAG failure cases; configure SERPAPI_API_KEY and restore outbound access to Wikipedia before rerunning Agent research. Ollama ran locally, so measured provider cost is $0.00.

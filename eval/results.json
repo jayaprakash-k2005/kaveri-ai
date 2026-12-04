@@ -1360,696 +1360,513 @@
     "failure_cause": "Generated SQL result differed from the gold query rows"
   },
   {
-    "case_id": "agent-05",
-    "part": "agent",
-    "trace_id": "20500412366348599beba24e316cfb87",
-    "input": "Research methods and metrics used to evaluate large language models.",
-    "timestamp": "2026-12-04T09:43:09.383769+00:00",
-    "tokens_in": 1373,
-    "tokens_out": 451,
-    "correctness": true,
-    "groundedness": true,
-    "output": {
-      "run_id": "52bcca4af2c14c6ba4e97f8d64c5ca67",
-      "task": "Research methods and metrics used to evaluate large language models.",
-      "student_number": "",
-      "report": "- Large language models (LLMs) are trained on extensive text data for tasks like generation, summarization, and translation [https://en.wikipedia.org/wiki/Large_language_model].\n- Metrics assess LLMs based on their performance in specific language tasks [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- BLEU measures translation quality by comparing generated text to human translations [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- ROUGE evaluates summarization accuracy by comparing generated summaries to reference summaries [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- Perplexity gauges a model’s ability to predict the likelihood of a sequence of words [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- Human evaluation involves direct comparison of model outputs to human-generated content [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- Automated metrics like F1 score assess the precision and recall of generated text [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- Diverse benchmarks like GLUE and SuperGLUE test models across various language tasks [https://en.wikipedia.org/wiki/Language_model_benchmark].\n\nSources\nhttps://en.wikipedia.org/wiki/Large_language_model\nhttps://en.wikipedia.org/wiki/Language_model_benchmark",
-      "sources": [
-        "https://en.wikipedia.org/wiki/Large_language_model",
-        "https://en.wikipedia.org/wiki/Language_model_benchmark"
-      ],
-      "trace": [
-        {
-          "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "methods and metrics to evaluate large language models"
-          }
-        },
-        {
-          "step": 2,
-          "tool": "wikipedia",
-          "input": {
-            "query": "large language models"
-          }
-        },
-        {
-          "step": 3,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "metrics for evaluating large language models"
-          }
-        },
-        {
-          "step": 4,
-          "tool": "wikipedia",
-          "input": {
-            "query": "evaluation metrics for language models"
-          }
-        }
-      ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Language_model_benchmark",
-        "https://en.wikipedia.org/wiki/Large_language_model"
-      ]
-    },
-    "status": "completed",
-    "latency_ms": 84096.053,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "model": "qwen2.5:7b"
-  },
-  {
-    "case_id": "agent-10",
-    "part": "agent",
-    "trace_id": "4dd2e0d93e514ab880ceb27233474a71",
-    "input": "Explain fine tuning versus prompting for generative AI applications.",
-    "timestamp": "2026-12-04T09:52:06.287098+00:00",
-    "tokens_in": 1204,
-    "tokens_out": 448,
-    "correctness": true,
-    "groundedness": true,
-    "output": {
-      "run_id": "b3d6fb801be54f148bd6d798d77fff6d",
-      "task": "Explain fine tuning versus prompting for generative AI applications.",
-      "student_number": "",
-      "report": "- Fine-tuning adapts a model trained on one task for a different, usually more specific task [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- It is a form of transfer learning, reusing knowledge from initial training [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- Prompt engineering involves structuring natural language inputs for AI models [https://en.wikipedia.org/wiki/Prompt_engineering].\n- Context engineering manages non-prompt and prompt contexts for AI models [https://en.wikipedia.org/wiki/Prompt_engineering].\n- Fine-tuning is more data-intensive compared to prompt engineering [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- Prompt engineering requires less data but may not match fine-tuning in performance [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- Fine-tuning can be applied to various types of generative AI models [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- Prompt engineering is more flexible and can be used with different models [https://en.wikipedia.org/wiki/Prompt_engineering].\n- Both methods are crucial for optimizing generative AI applications [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning), https://en.wikipedia.org/wiki/Prompt_engineering].\n\nSources\nhttps://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)\nhttps://en.wikipedia.org/wiki/Prompt_engineering",
-      "sources": [
-        "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning",
-        "https://en.wikipedia.org/wiki/Prompt_engineering"
-      ],
-      "trace": [
-        {
-          "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "fine tuning versus prompting for generative AI applications"
-          }
-        },
-        {
-          "step": 2,
-          "tool": "wikipedia",
-          "input": {
-            "query": "fine-tuning (machine learning)"
-          }
-        },
-        {
-          "step": 3,
-          "tool": "wikipedia",
-          "input": {
-            "query": "prompt engineering"
-          }
-        }
-      ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning",
-        "https://en.wikipedia.org/wiki/Prompt_engineering"
-      ]
-    },
-    "status": "completed",
-    "latency_ms": 83502.624,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "model": "qwen2.5:7b"
-  },
-  {
     "case_id": "agent-01",
     "part": "agent",
-    "trace_id": "f0e0619caa844874961a7eeb7ea137c7",
+    "trace_id": "05ce3d5cb1f7457abbf0eab91c317dbd",
     "input": "Research vector databases and compare their main indexing approaches.",
-    "timestamp": "2026-12-04T10:07:23.731605+00:00",
+    "timestamp": "2026-12-04T11:25:40.793261+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2847,
-    "tokens_out": 1068,
+    "tokens_in": 412,
+    "tokens_out": 282,
     "correctness": false,
     "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Vector databases store and retrieve embeddings in vector space [https://en.wikipedia.org/wiki/Vector_database].\n- They implement approximate nearest neighbor algorithms for semantic similarity searches [https://en.wikipedia.org/wiki/Vector_database].\n- Hnsw indexing is used for efficient nearest neighbor search [https://en.wikipedia.org/wiki/Hnsw].\n- Vector databases are used in recommendations engines and retrieval-augmented generation [https://en.wikipedia.org/wiki/Vector_database].\n- They are suitable for similarity search and multi-modal search [https://en.wikipedia.org/wiki/Vector_database].\n- Traditional databases focus on exact match lookups, unlike vector databases [https://en.wikipedia.org/wiki/Vector_database].\n- Vector databases support object detection and semantic search applications [https://en.wikipedia.org/wiki/Vector_database].\n\nSources\nhttps://en.wikipedia.org/wiki/Vector_database\nhttps://en.wikipedia.org/wiki/Hnsw",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "vector databases indexing approaches"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
             "query": "vector database"
           }
-        },
-        {
-          "step": 3,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "Hnsw indexing approach"
-          }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Vector_database"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 135032.374,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report is shorter than the required 100 words"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 37133.28,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-02",
     "part": "agent",
-    "trace_id": "2b4abe030ddf44809273d9a493114979",
+    "trace_id": "c932b0fe77af4556bb2082c51f07f6f7",
     "input": "Explain how generative AI systems create text and outline key limitations.",
-    "timestamp": "2026-12-04T10:09:38.768321+00:00",
+    "timestamp": "2026-12-04T11:26:17.928576+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 3339,
-    "tokens_out": 743,
+    "tokens_in": 416,
+    "tokens_out": 226,
     "correctness": false,
     "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Generative AI models learn from training data to generate text, images, videos, or audio.\n- They use machine learning to identify patterns and structures in the data.\n- Input prompts guide the model to generate new content.\n- NLG systems convert non-linguistic information into human-readable text.\n- Generative models can produce large volumes of text quickly.\n- However, they may generate biased or incorrect information.\n- The quality of generated content depends on the training data.\n- Overfitting can limit the model's ability to generalize.\n- Sources\nhttps://en.wikipedia.org/wiki/Generative_AI\nhttps://en.wikipedia.org/wiki/Natural_language_generation",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "generative AI systems create text"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
-            "query": "generative AI"
-          }
-        },
-        {
-          "step": 3,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "limitations of generative AI systems"
-          }
-        },
-        {
-          "step": 4,
-          "tool": "wikipedia",
-          "input": {
-            "query": "text generation"
+            "query": "generative AI systems"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Generative_AI",
-        "https://en.wikipedia.org/wiki/Natural_language_generation"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 87534.797,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report must end with a \"Sources\" section"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 26681.464,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-03",
     "part": "agent",
-    "trace_id": "6b1ac5794e7c4d20b853010237bef53b",
+    "trace_id": "124407d2b56f4091a28001a1fab42138",
     "input": "Research retrieval augmented generation architecture and its main components.",
-    "timestamp": "2026-12-04T10:11:06.306355+00:00",
+    "timestamp": "2026-12-04T11:26:44.612091+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2795,
-    "tokens_out": 983,
+    "tokens_in": 412,
+    "tokens_out": 183,
     "correctness": false,
     "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Retrieval-Augmented Generation (RAG) enhances large language models (LLMs) by integrating external data.\n- LLMs first consult a set of documents before responding to user queries.\n- This method supplements LLMs with non-public or updated information.\n- RAG allows chatbots to access internal company data or authoritative sources.\n- The technique was first proposed in 2020 and has since gained widespread adoption.\n- RAG enables LLMs to generate more accurate and up-to-date responses.\n- This approach is particularly useful for domain-specific applications.\n- RAG enhances the flexibility and utility of LLMs in various contexts.\n- The technique supports the integration of diverse and specialized information.\n\nSources\nhttps://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "retrieval augmented generation architecture"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
-            "query": "Retrieval-Augmented Generation"
+            "query": "retrieval-augmented generation"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Retrieval-augmented_generation"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 113617.523,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Every factual sentence must include a source URL"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 22008.03,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-04",
     "part": "agent",
-    "trace_id": "48de650ab2af446b91c0e46a9172902f",
+    "trace_id": "1687d3ba61a244b4baa93ae9940f20ae",
     "input": "Compare common embedding model approaches for semantic search.",
-    "timestamp": "2026-12-04T10:12:59.926860+00:00",
+    "timestamp": "2026-12-04T11:27:06.622584+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2668,
-    "tokens_out": 780,
+    "tokens_in": 411,
+    "tokens_out": 127,
     "correctness": false,
-    "groundedness": true,
+    "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Embedding models convert text into numerical vectors for semantic understanding. [https://en.wikipedia.org/wiki/Semantic_search]\n- Word2Vec creates vector representations based on co-occurrence statistics. [https://en.wikipedia.org/wiki/Semantic_search]\n- GloVe uses global word co-occurrence statistics for embeddings. [https://en.wikipedia.org/wiki/Semantic_search]\n- BERT employs transformers for contextualized embeddings. [https://en.wikipedia.org/wiki/Semantic_search]\n- ELMo generates embeddings based on the entire context of a word. [https://en.wikipedia.org/wiki/Semantic_search]\n- FastText extends Word2Vec to subword information. [https://en.wikipedia.org/wiki/Semantic_search]\n- Siamese networks compare embeddings for similarity. [https://en.wikipedia.org/wiki/Semantic_search]\n- Semantic search improves search accuracy by understanding intent. [https://en.wikipedia.org/wiki/Semantic_search]\n\nSources\nhttps://en.wikipedia.org/wiki/Semantic_search\nhttps://en.wikipedia.org/wiki/Semantic_search",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "embedding model approaches for semantic search"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
-            "query": "embedding model approaches for semantic search"
+            "query": "embedding models for semantic search"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Semantic_search"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 89919.96,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report is shorter than the required 100 words"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 15197.029,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-05",
+    "part": "agent",
+    "trace_id": "f42372e92f6c4a4ea68ef0b9fed14de6",
+    "input": "Research methods and metrics used to evaluate large language models.",
+    "timestamp": "2026-12-04T11:27:21.821868+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 413,
+    "tokens_out": 125,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "evaluation of large language models"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 15072.255,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-06",
     "part": "agent",
-    "trace_id": "8b0911bd9e6c40bab6a0288162bbaa6d",
+    "trace_id": "676cb4107fe046e3afb6746c9eced589",
     "input": "Explain how data analytics supports business decision making.",
-    "timestamp": "2026-12-04T10:14:29.850394+00:00",
+    "timestamp": "2026-12-04T11:27:36.896287+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 3129,
-    "tokens_out": 549,
+    "tokens_in": 901,
+    "tokens_out": 106,
     "correctness": false,
     "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Data analytics involves systematic computational analysis of data.\n- It helps in discovering and interpreting meaningful patterns.\n- Analytics supports decision-making by applying data patterns.\n- Recorded information-rich areas benefit significantly from analytics.\n- Statistics, computer programming, and operations research are applied.\n- Analytics falls under the broader term of data science.\n- It aids in quantifying performance and improving decision-making.\n- Effective decision-making is enhanced through the use of analytics.\n- Analytics is crucial for understanding and leveraging data effectively.\n\nSources\nhttps://en.wikipedia.org/wiki/Analytics",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "data analytics business decision making"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
-            "query": "data analytics business decision making"
+            "query": "Data analytics in business decision making"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Analytics"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 63324.069,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report is shorter than the required 100 words"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 13573.714,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-07",
     "part": "agent",
-    "trace_id": "29f6bc72560a402e90b7434a058d4139",
+    "trace_id": "9e0a3f233c3547e9bd4dfa934e3c8936",
     "input": "Compare cloud computing service models and their tradeoffs.",
-    "timestamp": "2026-12-04T10:15:33.177918+00:00",
+    "timestamp": "2026-12-04T11:27:50.472099+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2390,
-    "tokens_out": 1014,
+    "tokens_in": 412,
+    "tokens_out": 340,
     "correctness": false,
-    "groundedness": true,
+    "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Cloud computing offers three main service models: Infrastructure as a Service (IaaS), Platform as a Service (PaaS), and Software as a Service (SaaS) [https://en.wikipedia.org/wiki/Cloud_computing].\n- IaaS provides virtualized computing resources over the internet [https://en.wikipedia.org/wiki/Cloud_computing].\n- PaaS offers a platform allowing customers to develop, run, and manage applications without the complexity of building and maintaining the infrastructure [https://en.wikipedia.org/wiki/Cloud_computing].\n- SaaS delivers software applications over the internet, eliminating the need for installation and maintenance [https://en.wikipedia.org/wiki/Cloud_computing].\n- IaaS is highly customizable but requires more technical expertise [https://en.wikipedia.org/wiki/Cloud_computing].\n- PaaS simplifies application development but limits customization [https://en.wikipedia.org/wiki/Cloud_computing].\n- SaaS is easy to use but may have limited scalability [https://en.wikipedia.org/wiki/Cloud_computing].\n- The ISO defines cloud computing as a paradigm for enabling network access to a scalable and elastic pool of shareable resources [https://en.wikipedia.org/wiki/Cloud_computing].\n\nSources\nhttps://en.wikipedia.org/wiki/Cloud_computing\nhttps://en.wikipedia.org/wiki/Cloud_computing",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "cloud computing service models"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
             "query": "cloud computing service models"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Cloud_computing"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 114105.946,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report must list at least two source URLs"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 38376.775,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-08",
     "part": "agent",
-    "trace_id": "62c26a5b998a484da6aaee86c0292488",
+    "trace_id": "74ef2a1401384e239686abb9651763a0",
     "input": "Research the skills and practices involved in AI engineering.",
-    "timestamp": "2026-12-04T10:17:27.287406+00:00",
+    "timestamp": "2026-12-04T11:28:28.851088+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2467,
-    "tokens_out": 849,
+    "tokens_in": 412,
+    "tokens_out": 157,
     "correctness": false,
-    "groundedness": true,
+    "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- AI engineering involves applying engineering principles to create scalable AI solutions. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- It merges aspects of data engineering and software engineering for practical applications. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- AI engineers must understand machine learning algorithms and their implementation. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- They also need to handle data preprocessing and feature engineering. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- Ensuring the reliability and robustness of AI models is a key practice. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- AI engineering includes the deployment of AI models in real-world scenarios. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- Scalability and efficiency are crucial in the development of AI systems. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- Collaboration with domain experts is essential for effective AI engineering. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n\nSources\nhttps://en.wikipedia.org/wiki/Artificial_intelligence_engineering",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "AI engineering skills and practices"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
             "query": "AI engineering"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Artificial_intelligence_engineering"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 96184.04,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report must list at least two source URLs"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 18702.097,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-09",
     "part": "agent",
-    "trace_id": "deedd5f8e8ed49a494a9cb2b0f258571",
+    "trace_id": "715b38eb35004fde8cc9360a7babe846",
     "input": "Research vector search and approximate nearest neighbor algorithms.",
-    "timestamp": "2026-12-04T10:19:03.474838+00:00",
+    "timestamp": "2026-12-04T11:28:47.555208+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2875,
-    "tokens_out": 773,
+    "tokens_in": 411,
+    "tokens_out": 160,
     "correctness": false,
     "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Vector search algorithms represent a method for querying and retrieving data based on vector similarity.\n- They are widely used in information retrieval and recommendation systems.\n- Approximate nearest neighbor algorithms are used to find the closest points to a query point in high-dimensional spaces.\n- These algorithms are crucial for efficient similarity search in large datasets.\n- The k-NN algorithm is a non-parametric method used for classification and regression.\n- It works by finding the k nearest data points in the feature space.\n- The k-NN classifier assigns a label based on the majority vote of its k nearest neighbors.\n- The k-NN algorithm was first developed by Evelyn Fix and Joseph Hodges in 1951.\n- Thomas Cover later expanded the use of k-NN in various applications.\n\nSources\nhttps://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm\nhttps://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "vector search algorithms"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
-            "query": "approximate nearest neighbor algorithms"
+            "query": "vector search"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 89861.308,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Every factual sentence must include a source URL"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 19082.289,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-10",
+    "part": "agent",
+    "trace_id": "459b1461f5d846a398c9c0fb80ccbe9a",
+    "input": "Explain fine tuning versus prompting for generative AI applications.",
+    "timestamp": "2026-12-04T11:29:06.639513+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 414,
+    "tokens_out": 177,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "fine-tuning generative AI"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 20900.425,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-11",
     "part": "agent",
-    "trace_id": "52efcfd12de141a8991b78626bcfff2e",
+    "trace_id": "844565fdb3394be9bea576f5125bf3d2",
     "input": "Research strategies for chunking and indexing documents in a RAG system.",
-    "timestamp": "2026-12-04T10:20:33.339508+00:00",
+    "timestamp": "2026-12-04T11:29:27.541922+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2859,
-    "tokens_out": 959,
+    "tokens_in": 416,
+    "tokens_out": 182,
     "correctness": false,
-    "groundedness": true,
+    "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Chunking involves dividing documents into smaller, manageable segments for efficient processing [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- Indexing creates a searchable database of document content for quick retrieval [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- RAG systems use chunking to break down documents into relevant parts [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- Indexing in RAG systems helps in locating specific information quickly [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- Chunking strategies include sentence-level, paragraph-level, and topic-based segmentation [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- Indexing methods involve creating inverted indexes or hash tables for efficient search [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- RAG systems enhance document understanding by integrating external data sources [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- The RAG technique was first proposed in 2020 for improving LLMs' information retrieval capabilities [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n\nSources\nhttps://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "strategies for chunking and indexing documents in a RAG system"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
-            "query": "Retrieval-Augmented Generation (RAG)"
+            "query": "document chunking"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Retrieval-augmented_generation"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 111837.812,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report must list at least two source URLs"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 21360.155,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-12",
     "part": "agent",
-    "trace_id": "ca8732dfe2ce4b5ba06bc2f90da65c3a",
+    "trace_id": "816ded4054c24f29a7a44b8aa5e3f913",
     "input": "Compare text embedding models and how to choose one for retrieval.",
-    "timestamp": "2026-12-04T10:22:25.180696+00:00",
+    "timestamp": "2026-12-04T11:29:48.904064+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 3676,
-    "tokens_out": 1213,
+    "tokens_in": 414,
+    "tokens_out": 138,
     "correctness": false,
     "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Text embedding models represent words as vectors capturing their meanings.\n- These vectors enable closer semantic similarity between semantically similar words.\n- Word embeddings are derived using language modeling and feature learning techniques.\n- Models like Word2Vec and GloVe are popular for creating word embeddings.\n- For retrieval tasks, choosing a model depends on specific needs.\n- Consider the size and complexity of the model for performance.\n- Evaluate the model’s ability to handle the vocabulary size required.\n- Assess the model’s performance on relevant benchmarks.\n- RAG techniques enhance retrieval by integrating external data.\n- RAG supports the use of non-public or domain-specific information.\n- RAG was first proposed in 2020 and has gained widespread adoption.\n\nSources\nhttps://en.wikipedia.org/wiki/Word_embedding\nhttps://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "text embedding models comparison"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
             "query": "text embedding models"
           }
-        },
-        {
-          "step": 3,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "how to choose text embedding model for retrieval"
-          }
-        },
-        {
-          "step": 4,
-          "tool": "wikipedia",
-          "input": {
-            "query": "retrieval systems"
-          }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
-        "https://en.wikipedia.org/wiki/Word_embedding"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 145467.516,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Every factual sentence must include a source URL"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 16673.392,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-13",
     "part": "agent",
-    "trace_id": "a7bbd2abe5934113a5c507d4a3d8a3a4",
+    "trace_id": "1b40b520a5e34d3688834640d90c74dd",
     "input": "Research benchmark design, human evaluation, and automated scoring for LLMs.",
-    "timestamp": "2026-12-04T10:24:50.651570+00:00",
+    "timestamp": "2026-12-04T11:30:05.579611+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 3352,
-    "tokens_out": 819,
+    "tokens_in": 417,
+    "tokens_out": 194,
     "correctness": false,
-    "groundedness": true,
+    "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- LLM-as-a-Judge uses LLMs to assess text quality against criteria. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n- Human evaluation involves direct human judgment of LLM outputs. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n- Language model benchmarks test LLMs on various NLP tasks. [https://en.wikipedia.org/wiki/Language_model_benchmark]\n- LLM benchmarks help compare models in language understanding and generation. [https://en.wikipedia.org/wiki/Language_model_benchmark]\n- Human evaluators provide ground truth for LLM performance. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n- Automated scoring systems can reduce human evaluation costs. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n- LLM benchmarks are evolving with AI agent benchmarks. [https://en.wikipedia.org/wiki/Language_model_benchmark]\n- LLM-as-a-Judge is a scalable alternative to human annotation. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n\nSources\nhttps://en.wikipedia.org/wiki/LLM-as-a-Judge\nhttps://en.wikipedia.org/wiki/Language_model_benchmark",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
+          "tool": "wikipedia",
           "input": {
             "query": "benchmark design for LLMs"
           }
-        },
-        {
-          "step": 2,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "human evaluation for LLMs"
-          }
-        },
-        {
-          "step": 3,
-          "tool": "wikipedia",
-          "input": {
-            "query": "LLM evaluation"
-          }
-        },
-        {
-          "step": 4,
-          "tool": "wikipedia",
-          "input": {
-            "query": "LLM benchmark"
-          }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/LLM-as-a-Judge",
-        "https://en.wikipedia.org/wiki/Language_model_benchmark"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 110938.801,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report is shorter than the required 100 words"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 22981.746,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-14",
     "part": "agent",
-    "trace_id": "a423f43f28f249c69ead41d1525ce58d",
+    "trace_id": "84f36ccc345a41d08997753b5c0b9389",
     "input": "Explain data analytics workflows from data preparation to communication.",
-    "timestamp": "2026-12-04T10:26:41.621096+00:00",
+    "timestamp": "2026-12-04T11:30:28.563506+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2465,
-    "tokens_out": 713,
+    "tokens_in": 413,
+    "tokens_out": 166,
     "correctness": false,
-    "groundedness": true,
+    "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Data analytics workflows involve data preparation, cleaning, and transformation [https://en.wikipedia.org/wiki/Analytics].\n- Next, data is modeled and analyzed using statistical methods and algorithms [https://en.wikipedia.org/wiki/Analytics].\n- Following analysis, insights are interpreted and validated for accuracy [https://en.wikipedia.org/wiki/Analytics].\n- Finally, findings are communicated through reports and visualizations [https://en.wikipedia.org/wiki/Analytics].\n- Data preparation includes cleaning, integrating, and transforming raw data [https://en.wikipedia.org/wiki/Analytics].\n- Cleaning data removes inconsistencies and errors to ensure quality [https://en.wikipedia.org/wiki/Analytics].\n- Transformation involves structuring data for analysis, often using ETL processes [https://en.wikipedia.org/wiki/Analytics].\n- Communication of results helps stakeholders make informed decisions [https://en.wikipedia.org/wiki/Analytics].\n\nSources\nhttps://en.wikipedia.org/wiki/Analytics\nhttps://en.wikipedia.org/wiki/Analytics",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "data analytics workflows"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
-            "query": "data analytics"
+            "query": "data analytics workflow"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Analytics"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 85002.722,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report is shorter than the required 100 words"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 19567.707,
+    "cost_usd": 0.0
   },
   {
     "case_id": "agent-15",
     "part": "agent",
-    "trace_id": "2f170afeec8440fea61e8131bc83ba78",
+    "trace_id": "0ad233d54936413eb1596a1d361b076f",
     "input": "Research cloud infrastructure patterns for deploying AI services.",
-    "timestamp": "2026-12-04T10:28:06.627191+00:00",
+    "timestamp": "2026-12-04T11:30:48.133310+00:00",
     "model": "qwen2.5:7b",
-    "tokens_in": 2995,
-    "tokens_out": 888,
+    "tokens_in": 411,
+    "tokens_out": 222,
     "correctness": false,
-    "groundedness": true,
+    "groundedness": false,
     "status": "error",
-    "error": "ValueError: evaluation failed",
+    "error": "RuntimeError: evaluation failed",
     "output": {
-      "report": "- Cloud infrastructure supports scalable and elastic resources for AI services [https://en.wikipedia.org/wiki/Cloud_computing].\n- Generative AI models learn from large datasets to produce new data [https://en.wikipedia.org/wiki/Generative_AI].\n- Infrastructure as a Service (IaaS) provides scalable computing resources [https://en.wikipedia.org/wiki/Cloud_computing].\n- Platform as a Service (PaaS) offers development tools and runtime environments [https://en.wikipedia.org/wiki/Cloud_computing].\n- Software as a Service (SaaS) delivers AI applications over the internet [https://en.wikipedia.org/wiki/Cloud_computing].\n- Containerization tools like Docker facilitate deployment of AI services [https://en.wikipedia.org/wiki/Cloud_computing].\n- Orchestration tools like Kubernetes manage containerized AI applications [https://en.wikipedia.org/wiki/Cloud_computing].\n- Virtualization technologies enhance resource utilization for AI workloads [https://en.wikipedia.org/wiki/Cloud_computing].\n\nSources\nhttps://en.wikipedia.org/wiki/Cloud_computing\nhttps://en.wikipedia.org/wiki/Generative_AI",
+      "report": "Research could not be completed because the available source tools returned no usable results.",
       "trace": [
         {
           "step": 1,
-          "tool": "serpapi_search",
-          "input": {
-            "query": "cloud infrastructure patterns for deploying AI services"
-          }
-        },
-        {
-          "step": 2,
           "tool": "wikipedia",
           "input": {
-            "query": "cloud infrastructure"
-          }
-        },
-        {
-          "step": 3,
-          "tool": "wikipedia",
-          "input": {
-            "query": "AI services"
+            "query": "cloud infrastructure for AI services"
           }
         }
       ],
-      "tool_urls": [
-        "https://en.wikipedia.org/wiki/Cloud_computing",
-        "https://en.wikipedia.org/wiki/Generative_AI"
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
       ]
     },
-    "latency_ms": 103441.743,
-    "cost_usd": 0.0,
-    "langfuse_exported": true,
-    "failure_cause": "Research report is shorter than the required 100 words"
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 25894.967,
+    "cost_usd": 0.0
   }
 ]
