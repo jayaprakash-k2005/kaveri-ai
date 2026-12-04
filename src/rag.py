@@ -183,9 +183,9 @@ class DocAssistant:
             {"role": "user", "content": f"Document extracts:\n{context}\n\nQuestion: {question}"}],
             stream=False)
         out = parse_json(reply.content)
-        if not isinstance(out, dict):
-            return dict(REFUSAL, retrieved=sorted({c.source for _s, c in hits}))
         retrieved = {c.source for _s, c in hits}
+        if not isinstance(out, dict):
+            return dict(REFUSAL, retrieved=sorted(retrieved))
         cited = [os.path.basename(str(c)) for c in out.get("citations") or []]
         cited = [c for c in dict.fromkeys(cited) if c in retrieved]     # never cite what we did not read
         refused = bool(out.get("refused")) or not cited

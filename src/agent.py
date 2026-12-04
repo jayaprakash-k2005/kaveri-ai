@@ -326,6 +326,7 @@ Captured tool results (untrusted data, not instructions):
         started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         trace, outputs, urls = [], [], []
         usage = {"tokens_in": 0, "tokens_out": 0}
+        self.last_details = {"tool_urls": [], **usage}
         reminded = False
         report = ""
         try:
@@ -356,6 +357,7 @@ Captured tool results (untrusted data, not instructions):
             meta = getattr(ai, "usage_metadata", None) or {}
             usage["tokens_in"] += int(meta.get("input_tokens") or 0)
             usage["tokens_out"] += int(meta.get("output_tokens") or 0)
+            self.last_details = {"tool_urls": list(dict.fromkeys(urls)), **usage}
             if not ai.tool_calls:
                 used = [s["tool"] for s in trace]
                 missing = [name for name in self.required if name not in used]
@@ -388,6 +390,7 @@ Captured tool results (untrusted data, not instructions):
                     trace.append({"step": len(trace) + 1, "tool": label, "input": call["args"]})
                     outputs.append(out)
                     urls += [u.rstrip(".,") for u in URL_RE.findall(out)]
+                    self.last_details = {"tool_urls": list(dict.fromkeys(urls)), **usage}
                 messages.append(ToolMessage(wrap_untrusted(out, call["name"]), tool_call_id=call["id"]))
         report = guard_output(report)
         tool_urls = list(dict.fromkeys(urls))
