@@ -40,6 +40,10 @@ Langfuse project: [https://cloud.langfuse.com](https://cloud.langfuse.com)
 Current-run trace IDs are local in `eval/results.json`; cloud export was unavailable.
 Previously verified trace screenshot: [eval/langfuse_trace.png](langfuse_trace.png)
 
+## Connectivity diagnostics (2026-12-04)
+
+System DNS resolved `en.wikipedia.org`, `cloud.langfuse.com`, and `serpapi.com`. The configured HTTP, HTTPS, and ALL proxy points to `127.0.0.1:9`; HTTPS requests to all three services failed with `ConnectionRefusedError` before a TLS handshake. This is a proxy connectivity failure, not a DNS resolution or SSL certificate failure. Langfuse SDK 3.15.0 is installed, but the SDK exporter cannot reach its configured host through that proxy. `SERPAPI_API_KEY` is missing, so SerpAPI authentication could not be tested. No proxy bypass was attempted.
+
 ## Conclusions and priorities
 
 Priorities: correct SQL and RAG failure cases; configure SERPAPI_API_KEY and restore outbound access to Wikipedia before rerunning Agent research. Ollama ran locally, so measured provider cost is $0.00.
