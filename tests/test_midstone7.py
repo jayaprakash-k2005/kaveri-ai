@@ -268,6 +268,35 @@ def test_report_validator_rejects_unreturned_citation():
         agent.validate_report(report, allowed)
 
 
+def test_agent_without_serpapi_key_uses_honest_wikipedia_fallback(monkeypatch):
+    monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
+    research_agent = agent.ResearchAgent(llm=object())
+    assert set(research_agent.tools) == {"wikipedia"}
+    assert research_agent.required == ("wikipedia",)
+    prompt = research_agent._system().lower()
+    assert "google search is unavailable" in prompt
+    assert "do not claim to have searched google" in prompt
+    assert "at least two relevant article urls" in prompt
+
+
+def test_agent_stops_without_inventing_sources_when_wikipedia_fails(monkeypatch):
+    monkeypatch.delenv("SERPAPI_API_KEY", raising=False)
+    model = _ScriptedToolModel(["wikipedia"], "unused")
+    research_agent = agent.ResearchAgent(llm=model)
+    research_agent.tools["wikipedia"] = _FakeTool(
+        json.dumps({"error": "Wikipedia request failed (URLError)"}))
+    monkeypatch.setattr(agent, "save_run", lambda run, outputs: None)
+
+    with pytest.raises(RuntimeError, match="No research evidence"):
+        research_agent.run("Research vector databases.")
+
+    assert model.calls == 1
+    assert research_agent.last_details["tool_urls"] == []
+    assert research_agent.last_details["source_errors"] == [
+        "wikipedia: Wikipedia request failed (URLError)"]
+    assert "no usable results" in research_agent.last_details["report"]
+
+
 def test_report_validator_accepts_citation_after_sentence_punctuation():
     search_url = "https://example.org/search"
     wiki_url = "https://en.wikipedia.org/wiki/example"
