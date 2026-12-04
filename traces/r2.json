@@ -1,13 +1,11 @@
 {
-  "run_id": "b86511f28247496aa617055a8750f96e",
+  "run_id": "7217dba49f4d44249a57a44c56d80a9a",
   "task": "What is retrieval-augmented generation, and who introduced it? Cite sources.",
   "student_number": "0025",
-  "report": "Student number: 0025.\n\n- Retrieval-augmented generation, commonly shortened to RAG, lets a language model retrieve external information and use it while responding [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- The retrieved documents supplement information already present in the model’s training data [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- The Wikipedia overview says RAG can provide access to domain-specific, updated, or non-public information unavailable in the original training data [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- AWS similarly describes RAG as optimizing a language model’s output so that it references an authoritative knowledge base [https://aws.amazon.com/what-is/retrieval-augmented-generation/].\n- The original paper is titled “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks” and is listed in the arXiv search result [https://arxiv.org/abs/2005.11401].\n- That arXiv result names Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, and additional coauthors [https://arxiv.org/abs/2005.11401].\n- The NeurIPS proceedings result gives the same paper title and lists the paper in its 2020 conference proceedings [https://proceedings.neurips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf].\n- The paper should therefore be attributed to its author team, led in the displayed author list by Patrick Lewis, rather than to one person alone [https://arxiv.org/abs/2005.11401].\n- RAG combines retrieval from a specified document collection with generation conditioned on the retrieved material [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- This design is presented as a way to ground responses in external sources instead of relying only on model parameters [https://aws.amazon.com/what-is/retrieval-augmented-generation/].\n\nSources\nhttps://en.wikipedia.org/wiki/Retrieval-augmented_generation\nhttps://aws.amazon.com/what-is/retrieval-augmented-generation/\nhttps://arxiv.org/abs/2005.11401\nhttps://proceedings.neurips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf",
+  "report": "Student number: 0025.\n- Retrieval-augmented generation (RAG) enhances AI model performance by integrating external knowledge [https://www.ibm.com/think/topics/retrieval-augmented-generation].\n- It optimizes large language models using an authoritative knowledge base [https://aws.amazon.com/what-is/retrieval-augmented-generation/].\n- RAG retrieves facts from external sources to improve response accuracy [https://wandb.ai/cosmo3769/RAG/reports/A-Gentle-Introduction-to-Retrieval-Augmented-Generation-RAG---Vmlldzo1MjM4Mjk1].\n- It augments the general knowledge of generative LLMs with additional data [https://weaviate.io/blog/introduction-to-rag].\n- RAG is an AI framework designed to enhance response quality [https://medium.com/@amiraryani/a-brief-introduction-to-retrieval-augmented-generation-rag-4bd6e50da532].\n- The process involves referencing an external knowledge base to generate more accurate outputs [https://aws.amazon.com/what-is/retrieval-augmented-generation/].\n- RAG optimizes the output of large language models by integrating external information [https://www.ibm.com/think/topics/retrieval-augmented-generation].\n- It is a framework that enhances the knowledge base of LLMs [https://weaviate.io/blog/introduction-to-rag].\n\nSources\nhttps://www.ibm.com/think/topics/retrieval-augmented-generation\nhttps://aws.amazon.com/what-is/retrieval-augmented-generation/",
   "sources": [
-    "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
-    "https://aws.amazon.com/what-is/retrieval-augmented-generation/",
-    "https://arxiv.org/abs/2005.11401",
-    "https://proceedings.neurips.cc/paper/2020/file/6b493230205f780e1bc26945df7481e5-Paper.pdf"
+    "https://www.ibm.com/think/topics/retrieval-augmented-generation",
+    "https://aws.amazon.com/what-is/retrieval-augmented-generation/"
   ],
   "trace": [
     {
@@ -22,13 +20,6 @@
       "tool": "serpapi_search",
       "input": {
         "query": "retrieval-augmented generation introduction"
-      }
-    },
-    {
-      "step": 3,
-      "tool": "serpapi_search",
-      "input": {
-        "query": "original retrieval-augmented generation paper Lewis Perez Petroni 2020 authors"
       }
     }
   ]

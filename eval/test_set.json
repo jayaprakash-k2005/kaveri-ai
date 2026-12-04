@@ -1,0 +1,721 @@
+[
+  {
+    "case_id": "sql-01",
+    "part": "sql",
+    "question": "How many customers are there?",
+    "gold_sql": "SELECT COUNT(*) FROM customers",
+    "expected": [
+      [
+        128
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-02",
+    "part": "sql",
+    "question": "What is the total revenue for 2024?",
+    "gold_sql": "SELECT ROUND(SUM(total_amount), 2) FROM orders WHERE strftime('%Y', order_date) = '2024'",
+    "expected": [
+      [
+        481250.75
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-03",
+    "part": "sql",
+    "question": "Which country has the most orders?",
+    "gold_sql": "SELECT c.country FROM orders o JOIN customers c ON c.customer_id=o.customer_id GROUP BY c.country ORDER BY COUNT(*) DESC, c.country LIMIT 1",
+    "expected": [
+      [
+        "Germany"
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-04",
+    "part": "sql",
+    "question": "Show revenue by country.",
+    "gold_sql": "SELECT c.country, ROUND(SUM(o.total_amount),2) FROM orders o JOIN customers c ON c.customer_id=o.customer_id GROUP BY c.country ORDER BY c.country",
+    "expected": [
+      [
+        "Australia",
+        44446.78
+      ],
+      [
+        "Bangladesh",
+        72834.5
+      ],
+      [
+        "Brazil",
+        32646.81
+      ],
+      [
+        "Canada",
+        85587.01
+      ],
+      [
+        "France",
+        25573.45
+      ],
+      [
+        "Germany",
+        217467.6
+      ],
+      [
+        "India",
+        65841.5
+      ],
+      [
+        "Italy",
+        54269.61
+      ],
+      [
+        "Japan",
+        32438.74
+      ],
+      [
+        "Malaysia",
+        44456.32
+      ],
+      [
+        "Netherlands",
+        68326.11
+      ],
+      [
+        "Qatar",
+        36885.61
+      ],
+      [
+        "Saudi Arabia",
+        22363.04
+      ],
+      [
+        "Singapore",
+        49872.8
+      ],
+      [
+        "Sri Lanka",
+        11760.68
+      ],
+      [
+        "United Arab Emirates",
+        64393.4
+      ],
+      [
+        "United Kingdom",
+        86105.71
+      ],
+      [
+        "United States",
+        89871.03
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-05",
+    "part": "sql",
+    "question": "Show revenue by year.",
+    "gold_sql": "SELECT strftime('%Y',order_date), ROUND(SUM(total_amount),2) FROM orders GROUP BY strftime('%Y',order_date) ORDER BY 1",
+    "expected": [
+      [
+        "2023",
+        372287.82
+      ],
+      [
+        "2024",
+        481250.75
+      ],
+      [
+        "2025",
+        251602.13
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-06",
+    "part": "sql",
+    "question": "What are the best-selling products by units?",
+    "gold_sql": "SELECT p.product_name, SUM(i.quantity) AS units FROM order_items i JOIN products p ON p.product_id=i.product_id JOIN orders o ON o.order_id=i.order_id WHERE o.status <> 'cancelled' GROUP BY p.product_id ORDER BY units DESC, p.product_name LIMIT 5",
+    "expected": [
+      [
+        "Silk Scarf",
+        2553
+      ],
+      [
+        "Coir Doormat",
+        2541
+      ],
+      [
+        "Guntur Red Chilli",
+        2459
+      ],
+      [
+        "Green Tea",
+        2311
+      ],
+      [
+        "Cotton Towel",
+        2280
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-07",
+    "part": "sql",
+    "question": "How many customers are in each country?",
+    "gold_sql": "SELECT country, COUNT(*) FROM customers GROUP BY country ORDER BY country",
+    "expected": [
+      [
+        "Australia",
+        5
+      ],
+      [
+        "Bangladesh",
+        9
+      ],
+      [
+        "Brazil",
+        2
+      ],
+      [
+        "Canada",
+        7
+      ],
+      [
+        "France",
+        4
+      ],
+      [
+        "Germany",
+        26
+      ],
+      [
+        "India",
+        8
+      ],
+      [
+        "Italy",
+        5
+      ],
+      [
+        "Japan",
+        5
+      ],
+      [
+        "Malaysia",
+        4
+      ],
+      [
+        "Netherlands",
+        8
+      ],
+      [
+        "Qatar",
+        4
+      ],
+      [
+        "Saudi Arabia",
+        4
+      ],
+      [
+        "Singapore",
+        8
+      ],
+      [
+        "Sri Lanka",
+        2
+      ],
+      [
+        "United Arab Emirates",
+        5
+      ],
+      [
+        "United Kingdom",
+        10
+      ],
+      [
+        "United States",
+        12
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-08",
+    "part": "sql",
+    "question": "How many orders are there by status?",
+    "gold_sql": "SELECT status, COUNT(*) FROM orders GROUP BY status ORDER BY status",
+    "expected": [
+      [
+        "cancelled",
+        83
+      ],
+      [
+        "delivered",
+        1471
+      ],
+      [
+        "shipped",
+        45
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-09",
+    "part": "sql",
+    "question": "What is the average order value for non-cancelled orders?",
+    "gold_sql": "SELECT ROUND(AVG(total_amount),2) FROM orders WHERE status <> 'cancelled'",
+    "expected": [
+      [
+        728.98
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-10",
+    "part": "sql",
+    "question": "What is the revenue by product category?",
+    "gold_sql": "SELECT p.category, ROUND(SUM(i.line_total),2) FROM order_items i JOIN products p ON p.product_id=i.product_id JOIN orders o ON o.order_id=i.order_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY p.category",
+    "expected": [
+      [
+        "Coir & Natural",
+        35924.32
+      ],
+      [
+        "Food",
+        54912.34
+      ],
+      [
+        "Handicrafts",
+        266932.84
+      ],
+      [
+        "Leather",
+        204883.81
+      ],
+      [
+        "Spices",
+        194720.66
+      ],
+      [
+        "Tea & Coffee",
+        81843.94
+      ],
+      [
+        "Textiles",
+        265922.79
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-11",
+    "part": "sql",
+    "question": "How many distinct countries have customers?",
+    "gold_sql": "SELECT COUNT(DISTINCT country) FROM customers",
+    "expected": [
+      [
+        18
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-12",
+    "part": "sql",
+    "question": "How many orders were placed in 2023?",
+    "gold_sql": "SELECT COUNT(*) FROM orders WHERE strftime('%Y',order_date)='2023'",
+    "expected": [
+      [
+        551
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-13",
+    "part": "sql",
+    "question": "What is total revenue by order status?",
+    "gold_sql": "SELECT status, ROUND(SUM(total_amount),2) FROM orders GROUP BY status ORDER BY status",
+    "expected": [
+      [
+        "cancelled",
+        0.0
+      ],
+      [
+        "delivered",
+        1072631.86
+      ],
+      [
+        "shipped",
+        32508.84
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-14",
+    "part": "sql",
+    "question": "Which product category has the highest revenue?",
+    "gold_sql": "SELECT p.category FROM order_items i JOIN products p ON p.product_id=i.product_id JOIN orders o ON o.order_id=i.order_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY SUM(i.line_total) DESC, p.category LIMIT 1",
+    "expected": [
+      [
+        "Handicrafts"
+      ]
+    ]
+  },
+  {
+    "case_id": "sql-15",
+    "part": "sql",
+    "question": "How many products are in each category?",
+    "gold_sql": "SELECT category, COUNT(*) FROM products GROUP BY category ORDER BY category",
+    "expected": [
+      [
+        "Coir & Natural",
+        4
+      ],
+      [
+        "Food",
+        4
+      ],
+      [
+        "Handicrafts",
+        5
+      ],
+      [
+        "Leather",
+        4
+      ],
+      [
+        "Spices",
+        9
+      ],
+      [
+        "Tea & Coffee",
+        3
+      ],
+      [
+        "Textiles",
+        7
+      ]
+    ]
+  },
+  {
+    "case_id": "rag-01",
+    "part": "rag",
+    "question": "How many days of annual leave do permanent employees receive?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Leave_Policy.pdf"
+    ],
+    "answer_terms": [
+      "20"
+    ]
+  },
+  {
+    "case_id": "rag-02",
+    "part": "rag",
+    "question": "How many days of paid sick leave are provided each year?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Leave_Policy.pdf"
+    ],
+    "answer_terms": [
+      "12"
+    ]
+  },
+  {
+    "case_id": "rag-03",
+    "part": "rag",
+    "question": "How much sick leave can I take before needing a medical certificate?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Leave_Policy.pdf"
+    ],
+    "answer_terms": [
+      "two"
+    ]
+  },
+  {
+    "case_id": "rag-04",
+    "part": "rag",
+    "question": "What is the maximum annual leave carry forward?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Leave_Policy.pdf"
+    ],
+    "answer_terms": [
+      "10"
+    ]
+  },
+  {
+    "case_id": "rag-05",
+    "part": "rag",
+    "question": "How long do I have to use carried-forward annual leave?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Leave_Policy.pdf"
+    ],
+    "answer_terms": [
+      "31 march"
+    ]
+  },
+  {
+    "case_id": "rag-06",
+    "part": "rag",
+    "question": "How do I submit a travel expense claim and when is it paid?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Expenses_Policy.pdf"
+    ],
+    "answer_terms": [
+      "10 working days"
+    ]
+  },
+  {
+    "case_id": "rag-07",
+    "part": "rag",
+    "question": "What is the deadline for submitting an expense claim?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Expenses_Policy.pdf"
+    ],
+    "answer_terms": [
+      "15 days"
+    ]
+  },
+  {
+    "case_id": "rag-08",
+    "part": "rag",
+    "question": "What is the daily meal reimbursement limit?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Expenses_Policy.pdf"
+    ],
+    "answer_terms": [
+      "1,000"
+    ]
+  },
+  {
+    "case_id": "rag-09",
+    "part": "rag",
+    "question": "What is the domestic travel per diem?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Travel_Policy.pdf"
+    ],
+    "answer_terms": [
+      "2,000"
+    ]
+  },
+  {
+    "case_id": "rag-10",
+    "part": "rag",
+    "question": "What is the international travel per diem?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Travel_Policy.pdf"
+    ],
+    "answer_terms": [
+      "60"
+    ]
+  },
+  {
+    "case_id": "rag-11",
+    "part": "rag",
+    "question": "How many days of notice must a confirmed employee give when resigning?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Exit_Policy.pdf"
+    ],
+    "answer_terms": [
+      "3 month"
+    ]
+  },
+  {
+    "case_id": "rag-12",
+    "part": "rag",
+    "question": "How long may a customer wait before returning damaged goods?",
+    "expected_refused": false,
+    "expected_sources": [
+      "Shipping_and_Returns.pdf"
+    ],
+    "answer_terms": [
+      "14 days"
+    ]
+  },
+  {
+    "case_id": "rag-13",
+    "part": "rag",
+    "question": "What is the laptop budget per employee?",
+    "expected_refused": false,
+    "expected_sources": [
+      "IT_Security_Policy.pdf"
+    ],
+    "answer_terms": [
+      "55,000"
+    ]
+  },
+  {
+    "case_id": "rag-14",
+    "part": "rag",
+    "question": "What is Tesla's share price today?",
+    "expected_refused": true,
+    "expected_sources": [],
+    "answer_terms": []
+  },
+  {
+    "case_id": "rag-15",
+    "part": "rag",
+    "question": "What is the company's exact employee headcount today?",
+    "expected_refused": true,
+    "expected_sources": [],
+    "answer_terms": []
+  },
+  {
+    "case_id": "agent-01",
+    "part": "agent",
+    "question": "Research vector databases and compare their main indexing approaches.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-02",
+    "part": "agent",
+    "question": "Explain how generative AI systems create text and outline key limitations.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-03",
+    "part": "agent",
+    "question": "Research retrieval augmented generation architecture and its main components.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-04",
+    "part": "agent",
+    "question": "Compare common embedding model approaches for semantic search.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-05",
+    "part": "agent",
+    "question": "Research methods and metrics used to evaluate large language models.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-06",
+    "part": "agent",
+    "question": "Explain how data analytics supports business decision making.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-07",
+    "part": "agent",
+    "question": "Compare cloud computing service models and their tradeoffs.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-08",
+    "part": "agent",
+    "question": "Research the skills and practices involved in AI engineering.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-09",
+    "part": "agent",
+    "question": "Research vector search and approximate nearest neighbor algorithms.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-10",
+    "part": "agent",
+    "question": "Explain fine tuning versus prompting for generative AI applications.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-11",
+    "part": "agent",
+    "question": "Research strategies for chunking and indexing documents in a RAG system.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-12",
+    "part": "agent",
+    "question": "Compare text embedding models and how to choose one for retrieval.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-13",
+    "part": "agent",
+    "question": "Research benchmark design, human evaluation, and automated scoring for LLMs.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-14",
+    "part": "agent",
+    "question": "Explain data analytics workflows from data preparation to communication.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  },
+  {
+    "case_id": "agent-15",
+    "part": "agent",
+    "question": "Research cloud infrastructure patterns for deploying AI services.",
+    "required_tools": [
+      "serpapi_search",
+      "wikipedia"
+    ],
+    "min_sources": 2
+  }
+]

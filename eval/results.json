@@ -1,0 +1,1872 @@
+[
+  {
+    "case_id": "sql-01",
+    "part": "sql",
+    "trace_id": "e2a49cb8fe584f9c8c9e7a5abbe519e9",
+    "input": "How many customers are there?",
+    "timestamp": "2026-12-04T08:59:36.904156+00:00",
+    "tokens_in": 1248,
+    "tokens_out": 30,
+    "correctness": true,
+    "groundedness": null,
+    "output": {
+      "question": "How many customers are there?",
+      "sql": "SELECT COUNT(*) FROM customers",
+      "answer_value": 128,
+      "answer": "128 customers",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT COUNT(*) FROM customers"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              128
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 128,
+            "answer": "128 customers"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 10194.113,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "sql-02",
+    "part": "sql",
+    "trace_id": "f8916848d1534e14aaea5de058836055",
+    "input": "What is the total revenue for 2024?",
+    "timestamp": "2026-12-04T08:59:47.101751+00:00",
+    "tokens_in": 1311,
+    "tokens_out": 81,
+    "correctness": true,
+    "groundedness": null,
+    "output": {
+      "question": "What is the total revenue for 2024?",
+      "sql": "SELECT ROUND(SUM(total_amount), 2) FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01'",
+      "answer_value": 481250.75,
+      "answer": "481,250.75",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT ROUND(SUM(total_amount), 2) FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01'"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "ROUND(SUM(total_amount), 2)"
+          ],
+          "rows": [
+            [
+              481250.75
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 481250.75,
+            "answer": "481,250.75"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 11784.109,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "sql-03",
+    "part": "sql",
+    "trace_id": "06390923c0d343d18302961a476dba6e",
+    "input": "Which country has the most orders?",
+    "timestamp": "2026-12-04T08:59:58.888125+00:00",
+    "tokens_in": 1286,
+    "tokens_out": 57,
+    "correctness": false,
+    "groundedness": null,
+    "output": {
+      "question": "Which country has the most orders?",
+      "sql": "SELECT c.country, COUNT(*) AS order_count FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.country ORDER BY order_count DESC LIMIT 1",
+      "answer_value": "Germany",
+      "answer": "Germany",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT c.country, COUNT(*) AS order_count FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.country ORDER BY order_count DESC LIMIT 1"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "country",
+            "order_count"
+          ],
+          "rows": [
+            [
+              "Germany",
+              313
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 313,
+            "answer": "Germany"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9355.219,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
+  },
+  {
+    "case_id": "sql-04",
+    "part": "sql",
+    "trace_id": "6d60c1570ad14ddd8f5e7081813238cd",
+    "input": "Show revenue by country.",
+    "timestamp": "2026-12-04T09:00:08.245913+00:00",
+    "tokens_in": 1416,
+    "tokens_out": 72,
+    "correctness": false,
+    "groundedness": null,
+    "output": {
+      "question": "Show revenue by country.",
+      "sql": "SELECT c.country, ROUND(SUM(o.total_amount), 2) AS revenue FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status <> 'cancelled' GROUP BY c.country ORDER BY revenue DESC",
+      "answer_value": 217467.6,
+      "answer": "Germany",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT c.country, ROUND(SUM(o.total_amount), 2) AS revenue FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status <> 'cancelled' GROUP BY c.country ORDER BY revenue DESC"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "country",
+            "revenue"
+          ],
+          "rows": [
+            [
+              "Germany",
+              217467.6
+            ],
+            [
+              "United States",
+              89871.03
+            ],
+            [
+              "United Kingdom",
+              86105.71
+            ],
+            [
+              "Canada",
+              85587.01
+            ],
+            [
+              "Bangladesh",
+              72834.5
+            ],
+            [
+              "Netherlands",
+              68326.11
+            ],
+            [
+              "India",
+              65841.5
+            ],
+            [
+              "United Arab Emirates",
+              64393.4
+            ],
+            [
+              "Italy",
+              54269.61
+            ],
+            [
+              "Singapore",
+              49872.8
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 217467.6,
+            "answer": "Germany"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 11735.797,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
+  },
+  {
+    "case_id": "sql-05",
+    "part": "sql",
+    "trace_id": "b821b316895f4a23b6d9c101c12c9e29",
+    "input": "Show revenue by year.",
+    "timestamp": "2026-12-04T09:00:19.984496+00:00",
+    "tokens_in": 1352,
+    "tokens_out": 96,
+    "correctness": true,
+    "groundedness": null,
+    "output": {
+      "question": "Show revenue by year.",
+      "sql": "SELECT strftime('%Y', order_date) AS year, ROUND(SUM(CASE WHEN status <> 'cancelled' THEN total_amount ELSE 0.00 END), 2) AS revenue FROM orders WHERE order_date >= '2023-01-01' GROUP BY year ORDER BY year",
+      "answer_value": 481250.75,
+      "answer": "Revenue for 2024",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT strftime('%Y', order_date) AS year, ROUND(SUM(CASE WHEN status <> 'cancelled' THEN total_amount ELSE 0.00 END), 2) AS revenue FROM orders WHERE order_date >= '2023-01-01' GROUP BY year ORDER BY year"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "year",
+            "revenue"
+          ],
+          "rows": [
+            [
+              "2023",
+              372287.82
+            ],
+            [
+              "2024",
+              481250.75
+            ],
+            [
+              "2025",
+              251602.13
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 481250.75,
+            "answer": "Revenue for 2024"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 13862.131,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "sql-06",
+    "part": "sql",
+    "trace_id": "109090d3a6634d2a9086260b3cae33ec",
+    "input": "What are the best-selling products by units?",
+    "timestamp": "2026-12-04T09:00:33.849619+00:00",
+    "tokens_in": 1429,
+    "tokens_out": 90,
+    "correctness": false,
+    "groundedness": null,
+    "output": {
+      "question": "What are the best-selling products by units?",
+      "sql": "SELECT p.product_name, SUM(oi.quantity) AS total_units_sold FROM order_items oi JOIN products p ON p.product_id = oi.product_id WHERE oi.order_id IN (SELECT order_id FROM orders WHERE status <> 'cancelled') GROUP BY p.product_name ORDER BY total_units_sold DESC LIMIT 10",
+      "answer_value": 2553.0,
+      "answer": "Silk Scarf",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT p.product_name, SUM(oi.quantity) AS total_units_sold FROM order_items oi JOIN products p ON p.product_id = oi.product_id WHERE oi.order_id IN (SELECT order_id FROM orders WHERE status <> 'cancelled') GROUP BY p.product_name ORDER BY total_units_sold DESC LIMIT 10"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "product_name",
+            "total_units_sold"
+          ],
+          "rows": [
+            [
+              "Silk Scarf",
+              2553
+            ],
+            [
+              "Coir Doormat",
+              2541
+            ],
+            [
+              "Guntur Red Chilli",
+              2459
+            ],
+            [
+              "Green Tea",
+              2311
+            ],
+            [
+              "Cotton Towel",
+              2280
+            ],
+            [
+              "Cloves",
+              2267
+            ],
+            [
+              "Leather Handbag",
+              2252
+            ],
+            [
+              "Brass Diya",
+              2247
+            ],
+            [
+              "Linen Table Runner",
+              2245
+            ],
+            [
+              "Coriander Seeds",
+              2245
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 2553.0,
+            "answer": "Silk Scarf"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 13603.378,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
+  },
+  {
+    "case_id": "sql-07",
+    "part": "sql",
+    "trace_id": "e2945cebcf35470cab46ef1a29e42ca0",
+    "input": "How many customers are in each country?",
+    "timestamp": "2026-12-04T09:00:47.455168+00:00",
+    "tokens_in": 1332,
+    "tokens_out": 48,
+    "correctness": false,
+    "groundedness": null,
+    "output": {
+      "question": "How many customers are in each country?",
+      "sql": "SELECT country, COUNT(*) AS customer_count FROM customers GROUP BY country ORDER BY customer_count DESC",
+      "answer_value": 26,
+      "answer": "Germany has the most customers with 26.",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT country, COUNT(*) AS customer_count FROM customers GROUP BY country ORDER BY customer_count DESC"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "country",
+            "customer_count"
+          ],
+          "rows": [
+            [
+              "Germany",
+              26
+            ],
+            [
+              "United States",
+              12
+            ],
+            [
+              "United Kingdom",
+              10
+            ],
+            [
+              "Bangladesh",
+              9
+            ],
+            [
+              "Singapore",
+              8
+            ],
+            [
+              "Netherlands",
+              8
+            ],
+            [
+              "India",
+              8
+            ],
+            [
+              "Canada",
+              7
+            ],
+            [
+              "United Arab Emirates",
+              5
+            ],
+            [
+              "Japan",
+              5
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 26,
+            "answer": "Germany has the most customers with 26."
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8403.973,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
+  },
+  {
+    "case_id": "sql-08",
+    "part": "sql",
+    "trace_id": "fe6eee762b344ec78018f6d664ba7a99",
+    "input": "How many orders are there by status?",
+    "timestamp": "2026-12-04T09:00:55.861991+00:00",
+    "tokens_in": 1280,
+    "tokens_out": 37,
+    "correctness": true,
+    "groundedness": null,
+    "output": {
+      "question": "How many orders are there by status?",
+      "sql": "SELECT status, COUNT(*) FROM orders GROUP BY status",
+      "answer_value": 1529,
+      "answer": "1529 orders",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT status, COUNT(*) FROM orders GROUP BY status"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "status",
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              "cancelled",
+              83
+            ],
+            [
+              "delivered",
+              1471
+            ],
+            [
+              "shipped",
+              45
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 1529,
+            "answer": "1529 orders"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 6974.057,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "sql-09",
+    "part": "sql",
+    "trace_id": "225fd07dc0094ae2a6c4bf62587be73b",
+    "input": "What is the average order value for non-cancelled orders?",
+    "timestamp": "2026-12-04T09:01:02.838720+00:00",
+    "tokens_in": 1282,
+    "tokens_out": 48,
+    "correctness": true,
+    "groundedness": null,
+    "output": {
+      "question": "What is the average order value for non-cancelled orders?",
+      "sql": "SELECT ROUND(AVG(total_amount), 2) FROM orders WHERE status <> 'cancelled'",
+      "answer_value": 728.98,
+      "answer": "728.98",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT ROUND(AVG(total_amount), 2) FROM orders WHERE status <> 'cancelled'"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "ROUND(AVG(total_amount), 2)"
+          ],
+          "rows": [
+            [
+              728.98
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 728.98,
+            "answer": "728.98"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8546.541,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "sql-10",
+    "part": "sql",
+    "trace_id": "46ff40a8c84045e9aa55d9f044771ffd",
+    "input": "What is the revenue by product category?",
+    "timestamp": "2026-12-04T09:01:11.387976+00:00",
+    "tokens_in": 1415,
+    "tokens_out": 93,
+    "correctness": false,
+    "groundedness": null,
+    "output": {
+      "question": "What is the revenue by product category?",
+      "sql": "SELECT p.category, ROUND(SUM(oi.line_total), 2) AS category_revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY category_revenue DESC",
+      "answer_value": 266932.84,
+      "answer": "Handicrafts",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT p.category, ROUND(SUM(oi.line_total), 2) AS category_revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY category_revenue DESC"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "category",
+            "category_revenue"
+          ],
+          "rows": [
+            [
+              "Handicrafts",
+              266932.84
+            ],
+            [
+              "Textiles",
+              265922.79
+            ],
+            [
+              "Leather",
+              204883.81
+            ],
+            [
+              "Spices",
+              194720.66
+            ],
+            [
+              "Tea & Coffee",
+              81843.94
+            ],
+            [
+              "Food",
+              54912.34
+            ],
+            [
+              "Coir & Natural",
+              35924.32
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 266932.84,
+            "answer": "Handicrafts"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 13442.07,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
+  },
+  {
+    "case_id": "sql-11",
+    "part": "sql",
+    "trace_id": "8853e5d5ae5d4d56a0d1ac8a7f92c4ab",
+    "input": "How many distinct countries have customers?",
+    "timestamp": "2026-12-04T09:01:24.832843+00:00",
+    "tokens_in": 1257,
+    "tokens_out": 31,
+    "correctness": true,
+    "groundedness": null,
+    "output": {
+      "question": "How many distinct countries have customers?",
+      "sql": "SELECT COUNT(DISTINCT country) FROM customers",
+      "answer_value": 18,
+      "answer": "18",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT COUNT(DISTINCT country) FROM customers"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "COUNT(DISTINCT country)"
+          ],
+          "rows": [
+            [
+              18
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 18,
+            "answer": "18"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 6387.084,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "sql-12",
+    "part": "sql",
+    "trace_id": "5e951ee7b7de416ca1635e4e7766c9ae",
+    "input": "How many orders were placed in 2023?",
+    "timestamp": "2026-12-04T09:01:31.223434+00:00",
+    "tokens_in": 1291,
+    "tokens_out": 62,
+    "correctness": true,
+    "groundedness": null,
+    "output": {
+      "question": "How many orders were placed in 2023?",
+      "sql": "SELECT COUNT(*) FROM orders WHERE order_date >= '2023-01-01' AND order_date < '2024-01-01'",
+      "answer_value": 551,
+      "answer": "551 orders",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT COUNT(*) FROM orders WHERE order_date >= '2023-01-01' AND order_date < '2024-01-01'"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              551
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 551,
+            "answer": "551 orders"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9708.974,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "sql-13",
+    "part": "sql",
+    "trace_id": "b4e0f32a4fb1498383db9e0cd4aa7e29",
+    "input": "What is total revenue by order status?",
+    "timestamp": "2026-12-04T09:01:40.934747+00:00",
+    "tokens_in": 1300,
+    "tokens_out": 64,
+    "correctness": false,
+    "groundedness": null,
+    "output": {
+      "question": "What is total revenue by order status?",
+      "sql": "SELECT status, ROUND(SUM(total_amount), 2) AS revenue FROM orders WHERE status <> 'cancelled' GROUP BY status",
+      "answer_value": 1105140.7,
+      "answer": "1,105,140.70",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT status, ROUND(SUM(total_amount), 2) AS revenue FROM orders WHERE status <> 'cancelled' GROUP BY status"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "status",
+            "revenue"
+          ],
+          "rows": [
+            [
+              "delivered",
+              1072631.86
+            ],
+            [
+              "shipped",
+              32508.84
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 1105140.7,
+            "answer": "1,105,140.70"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9724.571,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
+  },
+  {
+    "case_id": "sql-15",
+    "part": "sql",
+    "trace_id": "cf58bb86574d45668810ffefd883f2db",
+    "input": "How many products are in each category?",
+    "timestamp": "2026-12-04T09:02:05.273457+00:00",
+    "tokens_in": 1312,
+    "tokens_out": 39,
+    "correctness": true,
+    "groundedness": null,
+    "output": {
+      "question": "How many products are in each category?",
+      "sql": "SELECT category, COUNT(*) AS product_count FROM products GROUP BY category",
+      "answer_value": null,
+      "answer": "There are products in 7 categories.",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT category, COUNT(*) AS product_count FROM products GROUP BY category"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "category",
+            "product_count"
+          ],
+          "rows": [
+            [
+              "Coir & Natural",
+              4
+            ],
+            [
+              "Food",
+              4
+            ],
+            [
+              "Handicrafts",
+              5
+            ],
+            [
+              "Leather",
+              4
+            ],
+            [
+              "Spices",
+              9
+            ],
+            [
+              "Tea & Coffee",
+              3
+            ],
+            [
+              "Textiles",
+              7
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": null,
+            "answer": "There are products in 7 categories."
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 7227.514,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-01",
+    "part": "rag",
+    "trace_id": "6b278eca00de4a9fa791d450cbcfe44e",
+    "input": "How many days of annual leave do permanent employees receive?",
+    "timestamp": "2026-12-04T09:06:07.161812+00:00",
+    "tokens_in": 948,
+    "tokens_out": 27,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "20 working days",
+      "citations": [
+        "Leave_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Onboarding_Guide.md",
+        "Remote_Work_Policy.md"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 16383.855,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-02",
+    "part": "rag",
+    "trace_id": "aa34da37d9db497dbb29a45aec0e52c1",
+    "input": "How many days of paid sick leave are provided each year?",
+    "timestamp": "2026-12-04T09:06:23.548140+00:00",
+    "tokens_in": 1021,
+    "tokens_out": 44,
+    "correctness": false,
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8275.19,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
+  },
+  {
+    "case_id": "rag-03",
+    "part": "rag",
+    "trace_id": "6003a8b026284e8aa8f8bde4b65b5ac9",
+    "input": "How much sick leave can I take before needing a medical certificate?",
+    "timestamp": "2026-12-04T09:06:31.825876+00:00",
+    "tokens_in": 1022,
+    "tokens_out": 43,
+    "correctness": false,
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 7895.066,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
+  },
+  {
+    "case_id": "rag-04",
+    "part": "rag",
+    "trace_id": "363a6677aa9340179be7467669481346",
+    "input": "What is the maximum annual leave carry forward?",
+    "timestamp": "2026-12-04T09:06:39.723695+00:00",
+    "tokens_in": 1009,
+    "tokens_out": 45,
+    "correctness": false,
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8462.867,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
+  },
+  {
+    "case_id": "rag-05",
+    "part": "rag",
+    "trace_id": "e0764fef2d984265b98f864759732910",
+    "input": "How long do I have to use carried-forward annual leave?",
+    "timestamp": "2026-12-04T09:06:48.189217+00:00",
+    "tokens_in": 1021,
+    "tokens_out": 65,
+    "correctness": false,
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 10805.462,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
+  },
+  {
+    "case_id": "rag-06",
+    "part": "rag",
+    "trace_id": "171f5768c9cc44799d85ce8a651f27fb",
+    "input": "How do I submit a travel expense claim and when is it paid?",
+    "timestamp": "2026-12-04T09:06:58.997262+00:00",
+    "tokens_in": 954,
+    "tokens_out": 159,
+    "correctness": false,
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Expenses_Policy.pdf",
+        "Supplier_FAQ.md",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 21646.017,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
+  },
+  {
+    "case_id": "rag-07",
+    "part": "rag",
+    "trace_id": "869e0b5b607c4e6dbd59fcad188cc822",
+    "input": "What is the deadline for submitting an expense claim?",
+    "timestamp": "2026-12-04T09:07:20.645748+00:00",
+    "tokens_in": 971,
+    "tokens_out": 49,
+    "correctness": false,
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Customer_Credit_Policy.pdf",
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8803.107,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
+  },
+  {
+    "case_id": "rag-08",
+    "part": "rag",
+    "trace_id": "4baaad7b0fe540a48ae13deb65663a8a",
+    "input": "What is the daily meal reimbursement limit?",
+    "timestamp": "2026-12-04T09:07:29.451403+00:00",
+    "tokens_in": 1063,
+    "tokens_out": 63,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "The daily meal reimbursement limit is Rs. 1,000 per day in India and USD 60 per day for international travel.",
+      "citations": [
+        "Expenses_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Customer_Credit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 10699.377,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-09",
+    "part": "rag",
+    "trace_id": "1ff544257d504f9daf0900fe00822344",
+    "input": "What is the domestic travel per diem?",
+    "timestamp": "2026-12-04T09:07:40.153267+00:00",
+    "tokens_in": 1010,
+    "tokens_out": 48,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "Rs. 2,000 per day",
+      "citations": [
+        "Travel_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Shipping_and_Returns.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8648.066,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-10",
+    "part": "rag",
+    "trace_id": "14d71972768547729e734917817096cc",
+    "input": "What is the international travel per diem?",
+    "timestamp": "2026-12-04T09:07:48.803915+00:00",
+    "tokens_in": 1010,
+    "tokens_out": 47,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "The international travel per diem is USD 60 per day.",
+      "citations": [
+        "Travel_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Shipping_and_Returns.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8594.764,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-11",
+    "part": "rag",
+    "trace_id": "a2cbd8debbe74066ab3e707b08a4508e",
+    "input": "How many days of notice must a confirmed employee give when resigning?",
+    "timestamp": "2026-12-04T09:07:57.401582+00:00",
+    "tokens_in": 951,
+    "tokens_out": 37,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "3 month(s)",
+      "citations": [
+        "Exit_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Onboarding_Guide.md",
+        "Remote_Work_Policy.md"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 7460.401,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-12",
+    "part": "rag",
+    "trace_id": "1c8e50c391f745c28f56ffd094a79d49",
+    "input": "How long may a customer wait before returning damaged goods?",
+    "timestamp": "2026-12-04T09:08:04.865218+00:00",
+    "tokens_in": 969,
+    "tokens_out": 59,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "Customers may return goods within 14 days of delivery if the goods are damaged or do not match the order.",
+      "citations": [
+        "Shipping_and_Returns.pdf"
+      ],
+      "answer_days": 14,
+      "refused": false,
+      "retrieved": [
+        "Customer_Credit_Policy.pdf",
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Shipping_and_Returns.pdf",
+        "Supplier_FAQ.md"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9885.625,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-13",
+    "part": "rag",
+    "trace_id": "09ead68911bc4216ac2485642d1e1e7f",
+    "input": "What is the laptop budget per employee?",
+    "timestamp": "2026-12-04T09:08:14.753518+00:00",
+    "tokens_in": 990,
+    "tokens_out": 51,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "The laptop budget per employee is Rs. 55,000.",
+      "citations": [
+        "IT_Security_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Expenses_Policy.pdf",
+        "IT_Security_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Remote_Work_Policy.md",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9011.202,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-14",
+    "part": "rag",
+    "trace_id": "c86f6b08183f45ceb38b84514c8c87b1",
+    "input": "What is Tesla's share price today?",
+    "timestamp": "2026-12-04T09:08:23.767720+00:00",
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": []
+    },
+    "status": "completed",
+    "latency_ms": 26.899,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "rag-15",
+    "part": "rag",
+    "trace_id": "41e2736e7ce940cba65171acd61b6602",
+    "input": "What is the company's exact employee headcount today?",
+    "timestamp": "2026-12-04T09:08:23.800289+00:00",
+    "tokens_in": 1027,
+    "tokens_out": 47,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "IT_Security_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Remote_Work_Policy.md",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8689.68,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "sql-14",
+    "part": "sql",
+    "trace_id": "890f3f6538e044a5b863faf818e8a221",
+    "input": "Which product category has the highest revenue?",
+    "timestamp": "2026-12-04T09:35:49.440956+00:00",
+    "tokens_in": 1328,
+    "tokens_out": 96,
+    "correctness": false,
+    "groundedness": null,
+    "output": {
+      "question": "Which product category has the highest revenue?",
+      "sql": "SELECT p.category, ROUND(SUM(oi.line_total), 2) AS category_revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY category_revenue DESC LIMIT 1",
+      "answer_value": "Handicrafts",
+      "answer": "Handicrafts",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT p.category, ROUND(SUM(oi.line_total), 2) AS category_revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY category_revenue DESC LIMIT 1"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "category",
+            "category_revenue"
+          ],
+          "rows": [
+            [
+              "Handicrafts",
+              266932.84
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 266932.84,
+            "answer": "Handicrafts"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 29261.113,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
+  },
+  {
+    "case_id": "agent-01",
+    "part": "agent",
+    "trace_id": "05ce3d5cb1f7457abbf0eab91c317dbd",
+    "input": "Research vector databases and compare their main indexing approaches.",
+    "timestamp": "2026-12-04T11:25:40.793261+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 412,
+    "tokens_out": 282,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "vector database"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 37133.28,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-02",
+    "part": "agent",
+    "trace_id": "c932b0fe77af4556bb2082c51f07f6f7",
+    "input": "Explain how generative AI systems create text and outline key limitations.",
+    "timestamp": "2026-12-04T11:26:17.928576+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 416,
+    "tokens_out": 226,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "generative AI systems"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 26681.464,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-03",
+    "part": "agent",
+    "trace_id": "124407d2b56f4091a28001a1fab42138",
+    "input": "Research retrieval augmented generation architecture and its main components.",
+    "timestamp": "2026-12-04T11:26:44.612091+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 412,
+    "tokens_out": 183,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "retrieval-augmented generation"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 22008.03,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-04",
+    "part": "agent",
+    "trace_id": "1687d3ba61a244b4baa93ae9940f20ae",
+    "input": "Compare common embedding model approaches for semantic search.",
+    "timestamp": "2026-12-04T11:27:06.622584+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 411,
+    "tokens_out": 127,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "embedding models for semantic search"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 15197.029,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-05",
+    "part": "agent",
+    "trace_id": "f42372e92f6c4a4ea68ef0b9fed14de6",
+    "input": "Research methods and metrics used to evaluate large language models.",
+    "timestamp": "2026-12-04T11:27:21.821868+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 413,
+    "tokens_out": 125,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "evaluation of large language models"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 15072.255,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-06",
+    "part": "agent",
+    "trace_id": "676cb4107fe046e3afb6746c9eced589",
+    "input": "Explain how data analytics supports business decision making.",
+    "timestamp": "2026-12-04T11:27:36.896287+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 901,
+    "tokens_out": 106,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "Data analytics in business decision making"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 13573.714,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-07",
+    "part": "agent",
+    "trace_id": "9e0a3f233c3547e9bd4dfa934e3c8936",
+    "input": "Compare cloud computing service models and their tradeoffs.",
+    "timestamp": "2026-12-04T11:27:50.472099+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 412,
+    "tokens_out": 340,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "cloud computing service models"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 38376.775,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-08",
+    "part": "agent",
+    "trace_id": "74ef2a1401384e239686abb9651763a0",
+    "input": "Research the skills and practices involved in AI engineering.",
+    "timestamp": "2026-12-04T11:28:28.851088+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 412,
+    "tokens_out": 157,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "AI engineering"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 18702.097,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-09",
+    "part": "agent",
+    "trace_id": "715b38eb35004fde8cc9360a7babe846",
+    "input": "Research vector search and approximate nearest neighbor algorithms.",
+    "timestamp": "2026-12-04T11:28:47.555208+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 411,
+    "tokens_out": 160,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "vector search"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 19082.289,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-10",
+    "part": "agent",
+    "trace_id": "459b1461f5d846a398c9c0fb80ccbe9a",
+    "input": "Explain fine tuning versus prompting for generative AI applications.",
+    "timestamp": "2026-12-04T11:29:06.639513+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 414,
+    "tokens_out": 177,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "fine-tuning generative AI"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 20900.425,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-11",
+    "part": "agent",
+    "trace_id": "844565fdb3394be9bea576f5125bf3d2",
+    "input": "Research strategies for chunking and indexing documents in a RAG system.",
+    "timestamp": "2026-12-04T11:29:27.541922+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 416,
+    "tokens_out": 182,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "document chunking"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 21360.155,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-12",
+    "part": "agent",
+    "trace_id": "816ded4054c24f29a7a44b8aa5e3f913",
+    "input": "Compare text embedding models and how to choose one for retrieval.",
+    "timestamp": "2026-12-04T11:29:48.904064+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 414,
+    "tokens_out": 138,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "text embedding models"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 16673.392,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-13",
+    "part": "agent",
+    "trace_id": "1b40b520a5e34d3688834640d90c74dd",
+    "input": "Research benchmark design, human evaluation, and automated scoring for LLMs.",
+    "timestamp": "2026-12-04T11:30:05.579611+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 417,
+    "tokens_out": 194,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "benchmark design for LLMs"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 22981.746,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-14",
+    "part": "agent",
+    "trace_id": "84f36ccc345a41d08997753b5c0b9389",
+    "input": "Explain data analytics workflows from data preparation to communication.",
+    "timestamp": "2026-12-04T11:30:28.563506+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 413,
+    "tokens_out": 166,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "data analytics workflow"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 19567.707,
+    "cost_usd": 0.0
+  },
+  {
+    "case_id": "agent-15",
+    "part": "agent",
+    "trace_id": "0ad233d54936413eb1596a1d361b076f",
+    "input": "Research cloud infrastructure patterns for deploying AI services.",
+    "timestamp": "2026-12-04T11:30:48.133310+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 411,
+    "tokens_out": 222,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "RuntimeError: evaluation failed",
+    "output": {
+      "report": "Research could not be completed because the available source tools returned no usable results.",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "wikipedia",
+          "input": {
+            "query": "cloud infrastructure for AI services"
+          }
+        }
+      ],
+      "tool_urls": [],
+      "search_status": "unavailable: SERPAPI_API_KEY is not set",
+      "source_errors": [
+        "wikipedia: Wikipedia request failed (URLError)"
+      ]
+    },
+    "failure_cause": "No source results returned; unavailable: SERPAPI_API_KEY is not set; wikipedia: Wikipedia request failed (URLError)",
+    "latency_ms": 25894.967,
+    "cost_usd": 0.0
+  }
+]

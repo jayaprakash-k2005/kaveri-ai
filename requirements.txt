@@ -8,4 +8,5 @@ faiss-cpu
 chromadb
 langchain-core>=0.3
 langchain-openai>=0.2
+langfuse>=3.0.0,<4.0.0
 pytest

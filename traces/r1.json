@@ -1,14 +1,18 @@
 {
-  "run_id": "88837031352e47b9910e60d939822d99",
+  "run_id": "7c0f599a21f14f82b40489529245776a",
   "task": "Research vector databases and compare three approaches, citing sources.",
   "student_number": "0025",
-  "report": "Student number: 0025.\n- Vector databases use dense vectors to represent data points, differing from traditional row and column structures [https://www.ibm.com/think/topics/vector-database].\n- They retrieve results based on meaning and context, not just exact matches [https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database].\n- Vector databases implement approximate nearest neighbor algorithms for semantic search [https://en.wikipedia.org/wiki/Vector_database].\n- They are used in similarity search, semantic search, and recommendations engines [https://en.wikipedia.org/wiki/Vector_database].\n- Vector database architecture includes embeddings, indexing, retrieval, and storage layers [https://www.couchbase.com/blog/vector-databases/].\n- Embeddings convert text, images, or other data into high-dimensional vectors [https://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-].\n- Hnswlib is a C++ implementation of the Hierarchical Navigable Small World (HNSW) algorithm for approximate nearest neighbor search [https://github.com/nmslib/hnswlib/issues/97].\n- Hnswlib is lightweight, header-only, and has interfaces for C++, Python, and R [https://github.com/generall/cat_hnswlib].\n\nSources\nhttps://www.ibm.com/think/topics/vector-database\nhttps://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database\nhttps://en.wikipedia.org/wiki/Vector_database\nhttps://www.couchbase.com/blog/vector-databases/\nhttps://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-",
+  "report": "Student number: 0025.\n- Vector databases use dense vectors to represent data points, differing from traditional row and column structures [https://www.ibm.com/think/topics/vector-database].\n- They retrieve results based on meaning and context, unlike keyword-based searches [https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database].\n- Vector databases have four layers: embeddings, indexing, retrieval, and storage [https://www.couchbase.com/blog/vector-databases/].\n- Embeddings convert text, images, or other data into high-dimensional vectors [https://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-].\n- Hnswlib is a C++ implementation of the Hierarchical Navigable Small World (HNSW) algorithm for approximate nearest neighbor search [https://github.com/nmslib/hnswlib/issues/97].\n- Hnswlib is lightweight, header-only, with no dependencies other than C++ 11 [https://github.com/generall/cat_hnswlib].\n- Hnswlib supports interfaces for C++, Python, and R [https://github.com/nmslib/hnswlib/issues/342].\n- Hnswlib-rs is a Rust implementation of the HNSW algorithm [https://lib.rs/crates/hnswlib-rs].\n- Hnswlib is an open-source library for approximate nearest neighbor search [https://www.everydev.ai/tools/hnswlib].\n\nSources\nhttps://www.ibm.com/think/topics/vector-database\nhttps://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database\nhttps://www.couchbase.com/blog/vector-databases/\nhttps://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-\nhttps://github.com/nmslib/hnswlib/issues/97\nhttps://github.com/generall/cat_hnswlib\nhttps://github.com/nmslib/hnswlib/issues/342\nhttps://lib.rs/crates/hnswlib-rs\nhttps://www.everydev.ai/tools/hnswlib",
   "sources": [
     "https://www.ibm.com/think/topics/vector-database",
     "https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-vector-database",
-    "https://en.wikipedia.org/wiki/Vector_database",
     "https://www.couchbase.com/blog/vector-databases/",
-    "https://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-"
+    "https://www.linkedin.com/posts/sumonigupta_vector-databases-explained-traditional-activity-7511037542792749058-TZP-",
+    "https://github.com/nmslib/hnswlib/issues/97",
+    "https://github.com/generall/cat_hnswlib",
+    "https://github.com/nmslib/hnswlib/issues/342",
+    "https://lib.rs/crates/hnswlib-rs",
+    "https://www.everydev.ai/tools/hnswlib"
   ],
   "trace": [
     {

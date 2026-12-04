@@ -40,17 +40,30 @@ def _supported_days(question: str, answer: str, docs: list[Document], cited: lis
     """Return a day count only when the answer and cited extract both state it."""
     if not re.search(r"\bdays?\b", question, flags=re.I):
         return None
-    candidates = [int(value) for value in re.findall(
-        r"\b(\d{1,3})\s+(?:paid\s+|working\s+)?days?\b", answer, flags=re.I)]
-    if not candidates:
-        return None
     question_lower = question.lower()
     topics = ("sick leave", "annual leave", "maternity leave", "paternity leave",
               "parental leave", "public holiday", "carry forward")
     topic = next((value for value in topics if value in question_lower), None)
+
+    def day_count_pattern(value: str) -> re.Pattern:
+        """Match both '12 days of paid sick leave' and '12 paid sick leave days'."""
+        patterns = [rf"\b{value}\s+(?:(?:paid|working)\s+)?days?\b"]
+        relevant_topics = (topic,) if topic else topics
+        patterns.extend(
+            rf"\b{value}\s+(?:(?:paid|working)\s+)?{re.escape(leave_type)}\s+days?\b"
+            for leave_type in relevant_topics
+        )
+        return re.compile("(?:" + "|".join(patterns) + ")", flags=re.I)
+
+    candidates = list(dict.fromkeys(
+        int(value) for value in re.findall(r"\b(\d{1,3})\b", answer)
+        if day_count_pattern(value).search(answer)
+    ))
+    if not candidates:
+        return None
     cited_docs = [doc for doc in docs if doc.metadata["source"] in cited]
     for count in candidates:
-        count_pattern = re.compile(rf"\b{count}\s+(?:paid\s+|working\s+)?days?\b", re.I)
+        count_pattern = day_count_pattern(str(count))
         for doc in cited_docs:
             text = re.sub(r"\s+", " ", doc.page_content)
             sentences = re.split(r"(?<=[.!?])\s+", text)
