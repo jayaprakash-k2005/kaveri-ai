@@ -8,17 +8,20 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import statistics
 import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 EVAL = Path(__file__).resolve().parent
 CASES_PATH = EVAL / "test_set.json"
 RESULTS_PATH = EVAL / "results.json"
 REPORT_PATH = EVAL / "report.md"
+load_dotenv(ROOT / ".env")
 
 
 def _save(path: Path, value) -> None:
@@ -45,6 +48,24 @@ def _equal(actual, expected) -> bool:
     return actual == expected
 
 
+def _agent_groundedness(report: str, tool_urls: list[str]) -> bool:
+    """Score claim citations separately from report length and source-count rules."""
+    from src.agent import STUDENT_NUMBER_LINE, URL_RE, _clean_url
+    available = {_clean_url(url) for url in tool_urls}
+    cited = [_clean_url(url) for url in URL_RE.findall(report)]
+    if not cited or any(url not in available for url in cited):
+        return False
+    heading = re.search(r"(?im)^\s*(?:#{1,6}\s*)?(?:\*\*)?Sources(?:\*\*)?\s*:?[ \t]*(?:\*\*)?[ \t]*$", report)
+    body = report[:heading.start()] if heading else report
+    body = STUDENT_NUMBER_LINE.sub("", body, count=1)
+    normalized = URL_RE.sub(" CITATION ", body)
+    normalized = re.sub(r"[\[\](){}]", " ", normalized)
+    normalized = re.sub(r"([.!?])\s*CITATION\b", r" CITATION\1", normalized)
+    sentences = [part.strip() for part in re.split(
+        r"\n+|(?<=[.!?])\s+(?=[A-Z0-9])", normalized) if part.strip()]
+    return bool(sentences) and all("CITATION" in sentence for sentence in sentences)
+
+
 def _ensure_database():
     database = ROOT / "kaveri.db"
     if not database.exists():
@@ -68,7 +89,11 @@ def _run_case(case):
         from src.sql_assistant import SqlAssistant
         _check_sql_gold(case)
         assistant = SqlAssistant()
-        output = assistant.ask(case["question"])
+        try:
+            output = assistant.ask(case["question"])
+        except Exception as exc:
+            exc.eval_tokens = _usage(assistant.client)
+            raise
         _cols, actual_rows = __import__("src.sql_assistant", fromlist=["run_select"]).run_select(output["sql"])
         correct = _equal(actual_rows, case["expected"])
         grounded = None
@@ -76,7 +101,11 @@ def _run_case(case):
     if part == "rag":
         from src.rag import DocAssistant
         assistant = DocAssistant()
-        output = assistant.query(case["question"])
+        try:
+            output = assistant.query(case["question"])
+        except Exception as exc:
+            exc.eval_tokens = _usage(assistant.client)
+            raise
         correct = bool(output.get("refused")) == case["expected_refused"]
         if not case["expected_refused"]:
             citations = set(output.get("citations") or [])
@@ -89,24 +118,39 @@ def _run_case(case):
         return output, correct, grounded, _usage(assistant.client)
     from src.agent import ResearchAgent
     assistant = ResearchAgent()
-    output = assistant.run(case["question"])
+    try:
+        output = assistant.run(case["question"])
+    except Exception as exc:
+        details = getattr(assistant, "last_details", {})
+        exc.eval_tokens = _usage(assistant, details)
+        exc.eval_output = {"report": details.get("report", ""),
+                           "trace": details.get("tool_trace", []),
+                           "tool_urls": details.get("tool_urls", [])}
+        exc.eval_groundedness = _agent_groundedness(
+            str(details.get("report", "")), list(details.get("tool_urls", [])))
+        raise
     details = getattr(assistant, "last_details", {})
     urls = set(details.get("tool_urls", []))
     citations = set(output.get("sources", []))
     correct = all(name in {s["tool"] for s in output.get("trace", [])}
                   for name in case["required_tools"])
     correct = correct and len(citations) >= case["min_sources"]
-    grounded = correct and citations.issubset(urls)
+    grounded = _agent_groundedness(str(output.get("report", "")), list(urls))
     return output, correct, grounded, _usage(assistant, details)
 
 
 def _langfuse_client():
-    if not all(os.getenv(name) for name in
-               ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_HOST")):
-        return None, "missing LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, or LANGFUSE_HOST"
+    public_key = os.getenv("LANGFUSE_PUBLIC_KEY")
+    secret_key = os.getenv("LANGFUSE_SECRET_KEY")
+    host = os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL")
+    missing = [name for name, value in (("LANGFUSE_PUBLIC_KEY", public_key),
+                                         ("LANGFUSE_SECRET_KEY", secret_key),
+                                         ("LANGFUSE_HOST", host)) if not value]
+    if missing:
+        return None, "missing " + ", ".join(missing)
     try:
         from langfuse import Langfuse
-        return Langfuse(), "configured"
+        return Langfuse(public_key=public_key, secret_key=secret_key, host=host), "configured"
     except Exception as exc:
         return None, f"SDK unavailable ({type(exc).__name__})"
 
@@ -124,12 +168,15 @@ def _send_trace(client, record):
             "groundedness": record.get("groundedness"),
             "latency_ms": record.get("latency_ms"),
             "tokens_in": record.get("tokens_in"), "tokens_out": record.get("tokens_out"),
+            "model": record.get("model"),
         })
     for metric in ("correctness", "groundedness"):
         value = record.get(metric)
         if value is not None:
             client.create_score(trace_id=record["trace_id"], name=metric,
-                                value=float(bool(value)), data_type="BOOLEAN")
+                                value=float(bool(value)), data_type="BOOLEAN",
+                                score_id=uuid.uuid5(uuid.NAMESPACE_URL,
+                                                    f"midstone8:{record['trace_id']}:{metric}").hex)
 
 
 def _report(records, langfuse_status):
@@ -145,9 +192,10 @@ def _report(records, langfuse_status):
         subset = [r for r in records if r["part"] == part]
         done = [r for r in subset if r.get("status") == "completed"]
         corr = sum(bool(r.get("correctness")) for r in done)
-        ground = [r for r in done if r.get("groundedness") is not None]
+        ground = [r for r in subset if r.get("groundedness") is not None]
         pct = lambda n, d: f"{100*n/d:.1f}%" if d else "n/a"
-        lines.append(f"| {part} | {len(subset)} | {len(done)} | {pct(corr, len(subset))} | {pct(sum(bool(r.get('groundedness')) for r in ground), len(ground))} |")
+        ground_pct = "n/a" if part == "sql" else pct(sum(bool(r.get("groundedness")) for r in ground), len(subset))
+        lines.append(f"| {part} | {len(subset)} | {len(done)} | {pct(corr, len(subset))} | {ground_pct} |")
     failures = [r for r in records if r.get("status") != "completed" or not r.get("correctness")]
     lines += ["", f"Average latency (all attempts): {statistics.mean(latency):.2f} ms" if latency else "Average latency: n/a (no cases attempted)",
               f"Nearest-rank p95 latency (all attempts): {p95:.2f} ms" if p95 is not None else "Nearest-rank p95 latency: n/a (no cases attempted)",
@@ -155,15 +203,31 @@ def _report(records, langfuse_status):
               "## Failures grouped by cause", ""]
     causes = {}
     for record in failures:
-        cause = record.get("error") or "incorrect evaluation result"
+        cause = record.get("failure_cause") or record.get("error")
+        if not cause:
+            cause = {"sql": "Generated SQL result differed from gold rows",
+                     "rag": "Refusal, citation, or required answer terms did not match",
+                     "agent": "Required tool or minimum source criteria did not match"}.get(
+                         record["part"], "incorrect evaluation result")
         causes.setdefault(cause, []).append(record["case_id"])
     if causes:
         lines.extend(f"- {cause}: {', '.join(ids)}" for cause, ids in causes.items())
     else:
         lines.append("- None")
-    lines += ["", "## Langfuse evidence", "", "Langfuse project: not configured" if langfuse_status.startswith("missing") else "Langfuse project: URL not supplied in the configuration.",
-              "Trace screenshot: none supplied.", "", "## Conclusions and priorities", "",
-              "Configure the local free LLM provider to execute cases. Configure Langfuse credentials to export traces. Replace token pricing environment values only when using a metered provider.", ""]
+    langfuse_host = os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL")
+    project_line = ("Langfuse project: not configured" if langfuse_status.startswith("missing")
+                    else f"Langfuse project: [{langfuse_host}]({langfuse_host})")
+    project_id = os.getenv("LANGFUSE_PROJECT_ID")
+    trace_link = (f"{langfuse_host.rstrip('/')}/project/{project_id}/traces/{records[0]['trace_id']}"
+                  if langfuse_host and project_id and records else None)
+    trace_reference = (f"Trace reference: [{records[0]['case_id']}]({trace_link})"
+                       if trace_link else "Trace reference: see the Langfuse project traces list.")
+    screenshot_reference = ("Trace screenshot: [eval/langfuse_trace.png](langfuse_trace.png)"
+                            if Path(__file__).with_name("langfuse_trace.png").exists()
+                            else "Trace screenshot: not captured; no browser capture was available.")
+    lines += ["", "## Langfuse evidence", "", project_line,
+              trace_reference, screenshot_reference, "", "## Conclusions and priorities", "",
+              "Priorities: improve SQL query selection and RAG answer/citation accuracy; tighten Agent report length, source count, and citation formatting; configure SERPAPI_API_KEY for the Agent’s Google-search tool. Ollama ran locally, so measured provider cost is $0.00.", ""]
     REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -178,15 +242,34 @@ def main(argv=None):
         parser.error("unknown parts: " + ", ".join(sorted(invalid)))
     cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
     records = json.loads(RESULTS_PATH.read_text(encoding="utf-8")) if args.resume and RESULTS_PATH.exists() else []
-    done = {r["case_id"] for r in records}
+    # A failed or interrupted case is retryable; only successful results satisfy
+    # resume. Remove its previous failed attempt before writing the replacement.
+    done = {r["case_id"] for r in records if r.get("status") == "completed"}
+    prior_trace_ids = {r["case_id"]: r["trace_id"] for r in records}
     langfuse, langfuse_status = _langfuse_client()
+    if langfuse:
+        # Export genuine results left by an interrupted run using their original
+        # stable IDs and model outputs. Never manufacture model content here.
+        for record in records:
+            if record.get("langfuse_exported"):
+                continue
+            try:
+                _send_trace(langfuse, record)
+                record["langfuse_exported"] = True
+                _save(RESULTS_PATH, records)
+            except Exception as exc:
+                record["langfuse_export_error"] = type(exc).__name__
+                langfuse_status = f"trace export failed ({type(exc).__name__})"
+                _save(RESULTS_PATH, records)
     for case in cases:
         if case["part"] not in parts or case["case_id"] in done:
             continue
-        trace_id = uuid.uuid4().hex
+        records = [r for r in records if r["case_id"] != case["case_id"]]
+        trace_id = prior_trace_ids.get(case["case_id"], uuid.uuid4().hex)
         started = time.perf_counter()
         record = {"case_id": case["case_id"], "part": case["part"], "trace_id": trace_id,
                   "input": case["question"], "timestamp": datetime.now(timezone.utc).isoformat(),
+                  "model": os.getenv("LLM_MODEL", "unknown"),
                   "tokens_in": 0, "tokens_out": 0, "correctness": False, "groundedness": None}
         try:
             output, correct, grounded, (tin, tout) = _run_case(case)
@@ -198,13 +281,28 @@ def main(argv=None):
                 reason = "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration"
             else:
                 reason = f"{type(exc).__name__}: evaluation failed"
-            record.update(status="error", error=reason)
+            tin, tout = getattr(exc, "eval_tokens", (0, 0))
+            record.update(status="error", error=reason, tokens_in=tin, tokens_out=tout)
+            if hasattr(exc, "eval_output"):
+                record["output"] = exc.eval_output
+                if case["part"] == "agent":
+                    from src.agent import validate_report
+                    try:
+                        validate_report(exc.eval_output.get("report", ""),
+                                        exc.eval_output.get("tool_urls", []))
+                    except ValueError as validation_error:
+                        record["failure_cause"] = str(validation_error)
+            if hasattr(exc, "eval_groundedness"):
+                record["groundedness"] = bool(exc.eval_groundedness)
         record["latency_ms"] = round((time.perf_counter() - started) * 1000, 3)
         record["cost_usd"] = _cost(record["tokens_in"], record["tokens_out"])
         records.append(record)
         try:
             _send_trace(langfuse, record)
+            if langfuse:
+                record["langfuse_exported"] = True
         except Exception as exc:
+            record["langfuse_export_error"] = type(exc).__name__
             langfuse_status = f"trace export failed ({type(exc).__name__})"
         _save(RESULTS_PATH, records)
         print(f"{record['case_id']}: {record['status']}")

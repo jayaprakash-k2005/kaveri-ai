@@ -2,7 +2,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from eval.eval_runner import _cost, _equal
+from eval.eval_runner import _agent_groundedness, _cost, _equal
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,3 +31,12 @@ def test_evaluation_numeric_comparison_and_cost_calculation(monkeypatch):
     monkeypatch.setenv("EVAL_INPUT_USD_PER_MILLION", "2")
     monkeypatch.setenv("EVAL_OUTPUT_USD_PER_MILLION", "4")
     assert _cost(1_000_000, 500_000) == 4.0
+
+
+def test_agent_groundedness_uses_only_tool_returned_citations():
+    first = "https://example.org/first"
+    second = "https://example.org/second"
+    report = (f"- Vector systems index embeddings [{first}].\n"
+              f"- Retrieval returns similar items [{second}].\n\nSources\n{first}\n{second}")
+    assert _agent_groundedness(report, [first, second])
+    assert not _agent_groundedness(report, [first])

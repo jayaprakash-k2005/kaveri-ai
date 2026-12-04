@@ -2,676 +2,2054 @@
   {
     "case_id": "sql-01",
     "part": "sql",
-    "trace_id": "2c92502d00904049aa1603e3575433c3",
+    "trace_id": "e2a49cb8fe584f9c8c9e7a5abbe519e9",
     "input": "How many customers are there?",
-    "timestamp": "2026-12-04T08:35:45.078336+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
+    "timestamp": "2026-12-04T08:59:36.904156+00:00",
+    "tokens_in": 1248,
+    "tokens_out": 30,
+    "correctness": true,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 1734.665,
-    "cost_usd": 0.0
+    "output": {
+      "question": "How many customers are there?",
+      "sql": "SELECT COUNT(*) FROM customers",
+      "answer_value": 128,
+      "answer": "128 customers",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT COUNT(*) FROM customers"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              128
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 128,
+            "answer": "128 customers"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 10194.113,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "sql-02",
     "part": "sql",
-    "trace_id": "6204ff4bcc5e40c2b355961cd4dd1b8b",
+    "trace_id": "f8916848d1534e14aaea5de058836055",
     "input": "What is the total revenue for 2024?",
-    "timestamp": "2026-12-04T08:35:46.815800+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
+    "timestamp": "2026-12-04T08:59:47.101751+00:00",
+    "tokens_in": 1311,
+    "tokens_out": 81,
+    "correctness": true,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 3.012,
-    "cost_usd": 0.0
+    "output": {
+      "question": "What is the total revenue for 2024?",
+      "sql": "SELECT ROUND(SUM(total_amount), 2) FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01'",
+      "answer_value": 481250.75,
+      "answer": "481,250.75",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT ROUND(SUM(total_amount), 2) FROM orders WHERE order_date >= '2024-01-01' AND order_date < '2025-01-01'"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "ROUND(SUM(total_amount), 2)"
+          ],
+          "rows": [
+            [
+              481250.75
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 481250.75,
+            "answer": "481,250.75"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 11784.109,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "sql-03",
     "part": "sql",
-    "trace_id": "5b2d2ea7fb394ce19cd334ce4947a8b6",
+    "trace_id": "06390923c0d343d18302961a476dba6e",
     "input": "Which country has the most orders?",
-    "timestamp": "2026-12-04T08:35:46.821691+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T08:59:58.888125+00:00",
+    "tokens_in": 1286,
+    "tokens_out": 57,
     "correctness": false,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 3.154,
-    "cost_usd": 0.0
+    "output": {
+      "question": "Which country has the most orders?",
+      "sql": "SELECT c.country, COUNT(*) AS order_count FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.country ORDER BY order_count DESC LIMIT 1",
+      "answer_value": "Germany",
+      "answer": "Germany",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT c.country, COUNT(*) AS order_count FROM orders o JOIN customers c ON c.customer_id = o.customer_id GROUP BY c.country ORDER BY order_count DESC LIMIT 1"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "country",
+            "order_count"
+          ],
+          "rows": [
+            [
+              "Germany",
+              313
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 313,
+            "answer": "Germany"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9355.219,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
   },
   {
     "case_id": "sql-04",
     "part": "sql",
-    "trace_id": "d5d22ad094ea444c89eb713819898ffe",
+    "trace_id": "6d60c1570ad14ddd8f5e7081813238cd",
     "input": "Show revenue by country.",
-    "timestamp": "2026-12-04T08:35:46.827334+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:00:08.245913+00:00",
+    "tokens_in": 1416,
+    "tokens_out": 72,
     "correctness": false,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 3.247,
-    "cost_usd": 0.0
+    "output": {
+      "question": "Show revenue by country.",
+      "sql": "SELECT c.country, ROUND(SUM(o.total_amount), 2) AS revenue FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status <> 'cancelled' GROUP BY c.country ORDER BY revenue DESC",
+      "answer_value": 217467.6,
+      "answer": "Germany",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT c.country, ROUND(SUM(o.total_amount), 2) AS revenue FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status <> 'cancelled' GROUP BY c.country ORDER BY revenue DESC"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "country",
+            "revenue"
+          ],
+          "rows": [
+            [
+              "Germany",
+              217467.6
+            ],
+            [
+              "United States",
+              89871.03
+            ],
+            [
+              "United Kingdom",
+              86105.71
+            ],
+            [
+              "Canada",
+              85587.01
+            ],
+            [
+              "Bangladesh",
+              72834.5
+            ],
+            [
+              "Netherlands",
+              68326.11
+            ],
+            [
+              "India",
+              65841.5
+            ],
+            [
+              "United Arab Emirates",
+              64393.4
+            ],
+            [
+              "Italy",
+              54269.61
+            ],
+            [
+              "Singapore",
+              49872.8
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 217467.6,
+            "answer": "Germany"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 11735.797,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
   },
   {
     "case_id": "sql-05",
     "part": "sql",
-    "trace_id": "5c24c625d7824e2e9e456ef51f5385a8",
+    "trace_id": "b821b316895f4a23b6d9c101c12c9e29",
     "input": "Show revenue by year.",
-    "timestamp": "2026-12-04T08:35:46.832908+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
+    "timestamp": "2026-12-04T09:00:19.984496+00:00",
+    "tokens_in": 1352,
+    "tokens_out": 96,
+    "correctness": true,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 3.198,
-    "cost_usd": 0.0
+    "output": {
+      "question": "Show revenue by year.",
+      "sql": "SELECT strftime('%Y', order_date) AS year, ROUND(SUM(CASE WHEN status <> 'cancelled' THEN total_amount ELSE 0.00 END), 2) AS revenue FROM orders WHERE order_date >= '2023-01-01' GROUP BY year ORDER BY year",
+      "answer_value": 481250.75,
+      "answer": "Revenue for 2024",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT strftime('%Y', order_date) AS year, ROUND(SUM(CASE WHEN status <> 'cancelled' THEN total_amount ELSE 0.00 END), 2) AS revenue FROM orders WHERE order_date >= '2023-01-01' GROUP BY year ORDER BY year"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "year",
+            "revenue"
+          ],
+          "rows": [
+            [
+              "2023",
+              372287.82
+            ],
+            [
+              "2024",
+              481250.75
+            ],
+            [
+              "2025",
+              251602.13
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 481250.75,
+            "answer": "Revenue for 2024"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 13862.131,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "sql-06",
     "part": "sql",
-    "trace_id": "3a13f57af49e4394a8d36f736eb96375",
+    "trace_id": "109090d3a6634d2a9086260b3cae33ec",
     "input": "What are the best-selling products by units?",
-    "timestamp": "2026-12-04T08:35:46.838824+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:00:33.849619+00:00",
+    "tokens_in": 1429,
+    "tokens_out": 90,
     "correctness": false,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 9.294,
-    "cost_usd": 0.0
+    "output": {
+      "question": "What are the best-selling products by units?",
+      "sql": "SELECT p.product_name, SUM(oi.quantity) AS total_units_sold FROM order_items oi JOIN products p ON p.product_id = oi.product_id WHERE oi.order_id IN (SELECT order_id FROM orders WHERE status <> 'cancelled') GROUP BY p.product_name ORDER BY total_units_sold DESC LIMIT 10",
+      "answer_value": 2553.0,
+      "answer": "Silk Scarf",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT p.product_name, SUM(oi.quantity) AS total_units_sold FROM order_items oi JOIN products p ON p.product_id = oi.product_id WHERE oi.order_id IN (SELECT order_id FROM orders WHERE status <> 'cancelled') GROUP BY p.product_name ORDER BY total_units_sold DESC LIMIT 10"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "product_name",
+            "total_units_sold"
+          ],
+          "rows": [
+            [
+              "Silk Scarf",
+              2553
+            ],
+            [
+              "Coir Doormat",
+              2541
+            ],
+            [
+              "Guntur Red Chilli",
+              2459
+            ],
+            [
+              "Green Tea",
+              2311
+            ],
+            [
+              "Cotton Towel",
+              2280
+            ],
+            [
+              "Cloves",
+              2267
+            ],
+            [
+              "Leather Handbag",
+              2252
+            ],
+            [
+              "Brass Diya",
+              2247
+            ],
+            [
+              "Linen Table Runner",
+              2245
+            ],
+            [
+              "Coriander Seeds",
+              2245
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 2553.0,
+            "answer": "Silk Scarf"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 13603.378,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
   },
   {
     "case_id": "sql-07",
     "part": "sql",
-    "trace_id": "051a585b8b444a6996cade00338e5215",
+    "trace_id": "e2945cebcf35470cab46ef1a29e42ca0",
     "input": "How many customers are in each country?",
-    "timestamp": "2026-12-04T08:35:46.850642+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:00:47.455168+00:00",
+    "tokens_in": 1332,
+    "tokens_out": 48,
     "correctness": false,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 1.068,
-    "cost_usd": 0.0
+    "output": {
+      "question": "How many customers are in each country?",
+      "sql": "SELECT country, COUNT(*) AS customer_count FROM customers GROUP BY country ORDER BY customer_count DESC",
+      "answer_value": 26,
+      "answer": "Germany has the most customers with 26.",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT country, COUNT(*) AS customer_count FROM customers GROUP BY country ORDER BY customer_count DESC"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "country",
+            "customer_count"
+          ],
+          "rows": [
+            [
+              "Germany",
+              26
+            ],
+            [
+              "United States",
+              12
+            ],
+            [
+              "United Kingdom",
+              10
+            ],
+            [
+              "Bangladesh",
+              9
+            ],
+            [
+              "Singapore",
+              8
+            ],
+            [
+              "Netherlands",
+              8
+            ],
+            [
+              "India",
+              8
+            ],
+            [
+              "Canada",
+              7
+            ],
+            [
+              "United Arab Emirates",
+              5
+            ],
+            [
+              "Japan",
+              5
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 26,
+            "answer": "Germany has the most customers with 26."
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8403.973,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
   },
   {
     "case_id": "sql-08",
     "part": "sql",
-    "trace_id": "a6c30f61ad3242d99f3b78b96e299704",
+    "trace_id": "fe6eee762b344ec78018f6d664ba7a99",
     "input": "How many orders are there by status?",
-    "timestamp": "2026-12-04T08:35:46.854057+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
+    "timestamp": "2026-12-04T09:00:55.861991+00:00",
+    "tokens_in": 1280,
+    "tokens_out": 37,
+    "correctness": true,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 1.588,
-    "cost_usd": 0.0
+    "output": {
+      "question": "How many orders are there by status?",
+      "sql": "SELECT status, COUNT(*) FROM orders GROUP BY status",
+      "answer_value": 1529,
+      "answer": "1529 orders",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT status, COUNT(*) FROM orders GROUP BY status"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "status",
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              "cancelled",
+              83
+            ],
+            [
+              "delivered",
+              1471
+            ],
+            [
+              "shipped",
+              45
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 1529,
+            "answer": "1529 orders"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 6974.057,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "sql-09",
     "part": "sql",
-    "trace_id": "e2bee23afb7f433fb6cc671857300135",
+    "trace_id": "225fd07dc0094ae2a6c4bf62587be73b",
     "input": "What is the average order value for non-cancelled orders?",
-    "timestamp": "2026-12-04T08:35:46.857969+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
+    "timestamp": "2026-12-04T09:01:02.838720+00:00",
+    "tokens_in": 1282,
+    "tokens_out": 48,
+    "correctness": true,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 1.316,
-    "cost_usd": 0.0
+    "output": {
+      "question": "What is the average order value for non-cancelled orders?",
+      "sql": "SELECT ROUND(AVG(total_amount), 2) FROM orders WHERE status <> 'cancelled'",
+      "answer_value": 728.98,
+      "answer": "728.98",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT ROUND(AVG(total_amount), 2) FROM orders WHERE status <> 'cancelled'"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "ROUND(AVG(total_amount), 2)"
+          ],
+          "rows": [
+            [
+              728.98
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 728.98,
+            "answer": "728.98"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8546.541,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "sql-10",
     "part": "sql",
-    "trace_id": "9466ec56d2cf4e48a73d23dba0c6d0e3",
+    "trace_id": "46ff40a8c84045e9aa55d9f044771ffd",
     "input": "What is the revenue by product category?",
-    "timestamp": "2026-12-04T08:35:46.862049+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:01:11.387976+00:00",
+    "tokens_in": 1415,
+    "tokens_out": 93,
     "correctness": false,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 8.352,
-    "cost_usd": 0.0
+    "output": {
+      "question": "What is the revenue by product category?",
+      "sql": "SELECT p.category, ROUND(SUM(oi.line_total), 2) AS category_revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY category_revenue DESC",
+      "answer_value": 266932.84,
+      "answer": "Handicrafts",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT p.category, ROUND(SUM(oi.line_total), 2) AS category_revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY category_revenue DESC"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "category",
+            "category_revenue"
+          ],
+          "rows": [
+            [
+              "Handicrafts",
+              266932.84
+            ],
+            [
+              "Textiles",
+              265922.79
+            ],
+            [
+              "Leather",
+              204883.81
+            ],
+            [
+              "Spices",
+              194720.66
+            ],
+            [
+              "Tea & Coffee",
+              81843.94
+            ],
+            [
+              "Food",
+              54912.34
+            ],
+            [
+              "Coir & Natural",
+              35924.32
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 266932.84,
+            "answer": "Handicrafts"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 13442.07,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
   },
   {
     "case_id": "sql-11",
     "part": "sql",
-    "trace_id": "e64e229f9c92458d8a842906e132c9b0",
+    "trace_id": "8853e5d5ae5d4d56a0d1ac8a7f92c4ab",
     "input": "How many distinct countries have customers?",
-    "timestamp": "2026-12-04T08:35:46.873136+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
+    "timestamp": "2026-12-04T09:01:24.832843+00:00",
+    "tokens_in": 1257,
+    "tokens_out": 31,
+    "correctness": true,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.998,
-    "cost_usd": 0.0
+    "output": {
+      "question": "How many distinct countries have customers?",
+      "sql": "SELECT COUNT(DISTINCT country) FROM customers",
+      "answer_value": 18,
+      "answer": "18",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT COUNT(DISTINCT country) FROM customers"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "COUNT(DISTINCT country)"
+          ],
+          "rows": [
+            [
+              18
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 18,
+            "answer": "18"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 6387.084,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "sql-12",
     "part": "sql",
-    "trace_id": "649a23f3286c430f914cfbe328562f08",
+    "trace_id": "5e951ee7b7de416ca1635e4e7766c9ae",
     "input": "How many orders were placed in 2023?",
-    "timestamp": "2026-12-04T08:35:46.876912+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
+    "timestamp": "2026-12-04T09:01:31.223434+00:00",
+    "tokens_in": 1291,
+    "tokens_out": 62,
+    "correctness": true,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 2.648,
-    "cost_usd": 0.0
+    "output": {
+      "question": "How many orders were placed in 2023?",
+      "sql": "SELECT COUNT(*) FROM orders WHERE order_date >= '2023-01-01' AND order_date < '2024-01-01'",
+      "answer_value": 551,
+      "answer": "551 orders",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT COUNT(*) FROM orders WHERE order_date >= '2023-01-01' AND order_date < '2024-01-01'"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "COUNT(*)"
+          ],
+          "rows": [
+            [
+              551
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 551,
+            "answer": "551 orders"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9708.974,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "sql-13",
     "part": "sql",
-    "trace_id": "bcb7a431f403480dac1df66ace7d4ce0",
+    "trace_id": "b4e0f32a4fb1498383db9e0cd4aa7e29",
     "input": "What is total revenue by order status?",
-    "timestamp": "2026-12-04T08:35:46.882290+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:01:40.934747+00:00",
+    "tokens_in": 1300,
+    "tokens_out": 64,
     "correctness": false,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 1.956,
-    "cost_usd": 0.0
-  },
-  {
-    "case_id": "sql-14",
-    "part": "sql",
-    "trace_id": "b3f6be84e1dd47a5911b8c702f975429",
-    "input": "Which product category has the highest revenue?",
-    "timestamp": "2026-12-04T08:35:46.886941+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 8.536,
-    "cost_usd": 0.0
+    "output": {
+      "question": "What is total revenue by order status?",
+      "sql": "SELECT status, ROUND(SUM(total_amount), 2) AS revenue FROM orders WHERE status <> 'cancelled' GROUP BY status",
+      "answer_value": 1105140.7,
+      "answer": "1,105,140.70",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT status, ROUND(SUM(total_amount), 2) AS revenue FROM orders WHERE status <> 'cancelled' GROUP BY status"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "status",
+            "revenue"
+          ],
+          "rows": [
+            [
+              "delivered",
+              1072631.86
+            ],
+            [
+              "shipped",
+              32508.84
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 1105140.7,
+            "answer": "1,105,140.70"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9724.571,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
   },
   {
     "case_id": "sql-15",
     "part": "sql",
-    "trace_id": "7fcd5db14ee94f84b40bd8fa8cf4fe42",
+    "trace_id": "cf58bb86574d45668810ffefd883f2db",
     "input": "How many products are in each category?",
-    "timestamp": "2026-12-04T08:35:46.898389+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
+    "timestamp": "2026-12-04T09:02:05.273457+00:00",
+    "tokens_in": 1312,
+    "tokens_out": 39,
+    "correctness": true,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 1.155,
-    "cost_usd": 0.0
+    "output": {
+      "question": "How many products are in each category?",
+      "sql": "SELECT category, COUNT(*) AS product_count FROM products GROUP BY category",
+      "answer_value": null,
+      "answer": "There are products in 7 categories.",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT category, COUNT(*) AS product_count FROM products GROUP BY category"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "category",
+            "product_count"
+          ],
+          "rows": [
+            [
+              "Coir & Natural",
+              4
+            ],
+            [
+              "Food",
+              4
+            ],
+            [
+              "Handicrafts",
+              5
+            ],
+            [
+              "Leather",
+              4
+            ],
+            [
+              "Spices",
+              9
+            ],
+            [
+              "Tea & Coffee",
+              3
+            ],
+            [
+              "Textiles",
+              7
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": null,
+            "answer": "There are products in 7 categories."
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 7227.514,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-01",
     "part": "rag",
-    "trace_id": "2739b2e7ced5480e9325ff5d6a7a4ef7",
+    "trace_id": "6b278eca00de4a9fa791d450cbcfe44e",
     "input": "How many days of annual leave do permanent employees receive?",
-    "timestamp": "2026-12-04T08:35:46.902249+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 122.885,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:06:07.161812+00:00",
+    "tokens_in": 948,
+    "tokens_out": 27,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "20 working days",
+      "citations": [
+        "Leave_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Onboarding_Guide.md",
+        "Remote_Work_Policy.md"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 16383.855,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-02",
     "part": "rag",
-    "trace_id": "ecc62b00b27a43c6b6cd7129847f2ba1",
+    "trace_id": "aa34da37d9db497dbb29a45aec0e52c1",
     "input": "How many days of paid sick leave are provided each year?",
-    "timestamp": "2026-12-04T08:35:47.027969+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:06:23.548140+00:00",
+    "tokens_in": 1021,
+    "tokens_out": 44,
     "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.06,
-    "cost_usd": 0.0
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8275.19,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
   },
   {
     "case_id": "rag-03",
     "part": "rag",
-    "trace_id": "822138f7723646ea8731a05e6ef7b45a",
+    "trace_id": "6003a8b026284e8aa8f8bde4b65b5ac9",
     "input": "How much sick leave can I take before needing a medical certificate?",
-    "timestamp": "2026-12-04T08:35:47.030440+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:06:31.825876+00:00",
+    "tokens_in": 1022,
+    "tokens_out": 43,
     "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.054,
-    "cost_usd": 0.0
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 7895.066,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
   },
   {
     "case_id": "rag-04",
     "part": "rag",
-    "trace_id": "b3876e7a2235403f87e65248cffe5cb5",
+    "trace_id": "363a6677aa9340179be7467669481346",
     "input": "What is the maximum annual leave carry forward?",
-    "timestamp": "2026-12-04T08:35:47.033249+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:06:39.723695+00:00",
+    "tokens_in": 1009,
+    "tokens_out": 45,
     "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.05,
-    "cost_usd": 0.0
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8462.867,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
   },
   {
     "case_id": "rag-05",
     "part": "rag",
-    "trace_id": "c5780affd2ed4054bb7225466e8324a3",
+    "trace_id": "e0764fef2d984265b98f864759732910",
     "input": "How long do I have to use carried-forward annual leave?",
-    "timestamp": "2026-12-04T08:35:47.036471+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:06:48.189217+00:00",
+    "tokens_in": 1021,
+    "tokens_out": 65,
     "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.053,
-    "cost_usd": 0.0
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 10805.462,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
   },
   {
     "case_id": "rag-06",
     "part": "rag",
-    "trace_id": "f8772084cc5c4a8884dc1101313a03d3",
+    "trace_id": "171f5768c9cc44799d85ce8a651f27fb",
     "input": "How do I submit a travel expense claim and when is it paid?",
-    "timestamp": "2026-12-04T08:35:47.040008+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:06:58.997262+00:00",
+    "tokens_in": 954,
+    "tokens_out": 159,
     "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.061,
-    "cost_usd": 0.0
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Expenses_Policy.pdf",
+        "Supplier_FAQ.md",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 21646.017,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
   },
   {
     "case_id": "rag-07",
     "part": "rag",
-    "trace_id": "a204ad9301434f7d9ca583e515430425",
+    "trace_id": "869e0b5b607c4e6dbd59fcad188cc822",
     "input": "What is the deadline for submitting an expense claim?",
-    "timestamp": "2026-12-04T08:35:47.043090+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:07:20.645748+00:00",
+    "tokens_in": 971,
+    "tokens_out": 49,
     "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.058,
-    "cost_usd": 0.0
+    "groundedness": false,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Customer_Credit_Policy.pdf",
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8803.107,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Refusal, citation, or required answer terms did not match"
   },
   {
     "case_id": "rag-08",
     "part": "rag",
-    "trace_id": "e5fa4e29f3b84dea85636f4599f566c0",
+    "trace_id": "4baaad7b0fe540a48ae13deb65663a8a",
     "input": "What is the daily meal reimbursement limit?",
-    "timestamp": "2026-12-04T08:35:47.046041+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.055,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:07:29.451403+00:00",
+    "tokens_in": 1063,
+    "tokens_out": 63,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "The daily meal reimbursement limit is Rs. 1,000 per day in India and USD 60 per day for international travel.",
+      "citations": [
+        "Expenses_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Customer_Credit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 10699.377,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-09",
     "part": "rag",
-    "trace_id": "166247a547824998a19347bcb3065df3",
+    "trace_id": "1ff544257d504f9daf0900fe00822344",
     "input": "What is the domestic travel per diem?",
-    "timestamp": "2026-12-04T08:35:47.048833+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.056,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:07:40.153267+00:00",
+    "tokens_in": 1010,
+    "tokens_out": 48,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "Rs. 2,000 per day",
+      "citations": [
+        "Travel_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Shipping_and_Returns.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8648.066,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-10",
     "part": "rag",
-    "trace_id": "a27d8477f24e4ccab17ff00230f11634",
+    "trace_id": "14d71972768547729e734917817096cc",
     "input": "What is the international travel per diem?",
-    "timestamp": "2026-12-04T08:35:47.051999+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.056,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:07:48.803915+00:00",
+    "tokens_in": 1010,
+    "tokens_out": 47,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "The international travel per diem is USD 60 per day.",
+      "citations": [
+        "Travel_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Expenses_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Shipping_and_Returns.pdf",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8594.764,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-11",
     "part": "rag",
-    "trace_id": "698b1b4c7e03460282e4c1f153095f56",
+    "trace_id": "a2cbd8debbe74066ab3e707b08a4508e",
     "input": "How many days of notice must a confirmed employee give when resigning?",
-    "timestamp": "2026-12-04T08:35:47.055014+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.057,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:07:57.401582+00:00",
+    "tokens_in": 951,
+    "tokens_out": 37,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "3 month(s)",
+      "citations": [
+        "Exit_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Onboarding_Guide.md",
+        "Remote_Work_Policy.md"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 7460.401,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-12",
     "part": "rag",
-    "trace_id": "5de9331b60c24c62ae6188221ee59b78",
+    "trace_id": "1c8e50c391f745c28f56ffd094a79d49",
     "input": "How long may a customer wait before returning damaged goods?",
-    "timestamp": "2026-12-04T08:35:47.057439+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.054,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:08:04.865218+00:00",
+    "tokens_in": 969,
+    "tokens_out": 59,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "Customers may return goods within 14 days of delivery if the goods are damaged or do not match the order.",
+      "citations": [
+        "Shipping_and_Returns.pdf"
+      ],
+      "answer_days": 14,
+      "refused": false,
+      "retrieved": [
+        "Customer_Credit_Policy.pdf",
+        "Exit_Policy.pdf",
+        "Expenses_Policy.pdf",
+        "Shipping_and_Returns.pdf",
+        "Supplier_FAQ.md"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9885.625,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-13",
     "part": "rag",
-    "trace_id": "20fcd17ac25a43c28015ab58b2911b56",
+    "trace_id": "09ead68911bc4216ac2485642d1e1e7f",
     "input": "What is the laptop budget per employee?",
-    "timestamp": "2026-12-04T08:35:47.060253+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.059,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:08:14.753518+00:00",
+    "tokens_in": 990,
+    "tokens_out": 51,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "The laptop budget per employee is Rs. 55,000.",
+      "citations": [
+        "IT_Security_Policy.pdf"
+      ],
+      "answer_days": null,
+      "refused": false,
+      "retrieved": [
+        "Expenses_Policy.pdf",
+        "IT_Security_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Remote_Work_Policy.md",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 9011.202,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-14",
     "part": "rag",
-    "trace_id": "4c76f2ac756f4cccae288c23961f0db0",
+    "trace_id": "c86f6b08183f45ceb38b84514c8c87b1",
     "input": "What is Tesla's share price today?",
-    "timestamp": "2026-12-04T08:35:47.062818+00:00",
+    "timestamp": "2026-12-04T09:08:23.767720+00:00",
     "tokens_in": 0,
     "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.064,
-    "cost_usd": 0.0
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": []
+    },
+    "status": "completed",
+    "latency_ms": 26.899,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "rag-15",
     "part": "rag",
-    "trace_id": "58252869d27149b5b29c164d3afb8733",
+    "trace_id": "41e2736e7ce940cba65171acd61b6602",
     "input": "What is the company's exact employee headcount today?",
-    "timestamp": "2026-12-04T08:35:47.065935+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.06,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:08:23.800289+00:00",
+    "tokens_in": 1027,
+    "tokens_out": 47,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "answer": "That information is not in the Kaveri Exports documents.",
+      "citations": [],
+      "answer_days": null,
+      "refused": true,
+      "retrieved": [
+        "Exit_Policy.pdf",
+        "IT_Security_Policy.pdf",
+        "Leave_Policy.pdf",
+        "Remote_Work_Policy.md",
+        "Travel_Policy.pdf"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 8689.68,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
-    "case_id": "agent-01",
-    "part": "agent",
-    "trace_id": "c34cd4236c744d73beb2b090a15b0a19",
-    "input": "Research vector databases and compare their main indexing approaches.",
-    "timestamp": "2026-12-04T08:35:47.068764+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "case_id": "sql-14",
+    "part": "sql",
+    "trace_id": "890f3f6538e044a5b863faf818e8a221",
+    "input": "Which product category has the highest revenue?",
+    "timestamp": "2026-12-04T09:35:49.440956+00:00",
+    "tokens_in": 1328,
+    "tokens_out": 96,
     "correctness": false,
     "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 1677.587,
-    "cost_usd": 0.0
-  },
-  {
-    "case_id": "agent-02",
-    "part": "agent",
-    "trace_id": "006057b0df79498bad23c3c2c3ee8893",
-    "input": "Explain how generative AI systems create text and outline key limitations.",
-    "timestamp": "2026-12-04T08:35:48.749635+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.097,
-    "cost_usd": 0.0
-  },
-  {
-    "case_id": "agent-03",
-    "part": "agent",
-    "trace_id": "acc83cabe96f454aa3c88b482d234ff1",
-    "input": "Research retrieval augmented generation architecture and its main components.",
-    "timestamp": "2026-12-04T08:35:48.753438+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.046,
-    "cost_usd": 0.0
-  },
-  {
-    "case_id": "agent-04",
-    "part": "agent",
-    "trace_id": "fa13735479f840bcafcabc43c516ee6c",
-    "input": "Compare common embedding model approaches for semantic search.",
-    "timestamp": "2026-12-04T08:35:48.755386+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.042,
-    "cost_usd": 0.0
+    "output": {
+      "question": "Which product category has the highest revenue?",
+      "sql": "SELECT p.category, ROUND(SUM(oi.line_total), 2) AS category_revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY category_revenue DESC LIMIT 1",
+      "answer_value": "Handicrafts",
+      "answer": "Handicrafts",
+      "steps": [
+        {
+          "step": "write_sql",
+          "output": {
+            "sql": "SELECT p.category, ROUND(SUM(oi.line_total), 2) AS category_revenue FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status <> 'cancelled' GROUP BY p.category ORDER BY category_revenue DESC LIMIT 1"
+          }
+        },
+        {
+          "step": "run_sql",
+          "columns": [
+            "category",
+            "category_revenue"
+          ],
+          "rows": [
+            [
+              "Handicrafts",
+              266932.84
+            ]
+          ]
+        },
+        {
+          "step": "answer",
+          "output": {
+            "answer_value": 266932.84,
+            "answer": "Handicrafts"
+          }
+        }
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 29261.113,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b",
+    "failure_cause": "Generated SQL result differed from the gold query rows"
   },
   {
     "case_id": "agent-05",
     "part": "agent",
-    "trace_id": "275b0c83c355413f9177bec3830dc283",
+    "trace_id": "20500412366348599beba24e316cfb87",
     "input": "Research methods and metrics used to evaluate large language models.",
-    "timestamp": "2026-12-04T08:35:48.757970+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.043,
-    "cost_usd": 0.0
-  },
-  {
-    "case_id": "agent-06",
-    "part": "agent",
-    "trace_id": "99036daf9a5543cc9563571a4fa97698",
-    "input": "Explain how data analytics supports business decision making.",
-    "timestamp": "2026-12-04T08:35:48.760852+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.048,
-    "cost_usd": 0.0
-  },
-  {
-    "case_id": "agent-07",
-    "part": "agent",
-    "trace_id": "a5d2cbc943004fadbff433f76f69dc9d",
-    "input": "Compare cloud computing service models and their tradeoffs.",
-    "timestamp": "2026-12-04T08:35:48.762660+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.041,
-    "cost_usd": 0.0
-  },
-  {
-    "case_id": "agent-08",
-    "part": "agent",
-    "trace_id": "22e3f673f5ec456eb46d58a8d151d38f",
-    "input": "Research the skills and practices involved in AI engineering.",
-    "timestamp": "2026-12-04T08:35:48.764797+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.04,
-    "cost_usd": 0.0
-  },
-  {
-    "case_id": "agent-09",
-    "part": "agent",
-    "trace_id": "c326f751da654f7cb271036e7953d44f",
-    "input": "Research vector search and approximate nearest neighbor algorithms.",
-    "timestamp": "2026-12-04T08:35:48.766871+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
-    "correctness": false,
-    "groundedness": null,
-    "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.044,
-    "cost_usd": 0.0
+    "timestamp": "2026-12-04T09:43:09.383769+00:00",
+    "tokens_in": 1373,
+    "tokens_out": 451,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "run_id": "52bcca4af2c14c6ba4e97f8d64c5ca67",
+      "task": "Research methods and metrics used to evaluate large language models.",
+      "student_number": "",
+      "report": "- Large language models (LLMs) are trained on extensive text data for tasks like generation, summarization, and translation [https://en.wikipedia.org/wiki/Large_language_model].\n- Metrics assess LLMs based on their performance in specific language tasks [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- BLEU measures translation quality by comparing generated text to human translations [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- ROUGE evaluates summarization accuracy by comparing generated summaries to reference summaries [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- Perplexity gauges a model’s ability to predict the likelihood of a sequence of words [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- Human evaluation involves direct comparison of model outputs to human-generated content [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- Automated metrics like F1 score assess the precision and recall of generated text [https://en.wikipedia.org/wiki/Language_model_benchmark].\n- Diverse benchmarks like GLUE and SuperGLUE test models across various language tasks [https://en.wikipedia.org/wiki/Language_model_benchmark].\n\nSources\nhttps://en.wikipedia.org/wiki/Large_language_model\nhttps://en.wikipedia.org/wiki/Language_model_benchmark",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Large_language_model",
+        "https://en.wikipedia.org/wiki/Language_model_benchmark"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "methods and metrics to evaluate large language models"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "large language models"
+          }
+        },
+        {
+          "step": 3,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "metrics for evaluating large language models"
+          }
+        },
+        {
+          "step": 4,
+          "tool": "wikipedia",
+          "input": {
+            "query": "evaluation metrics for language models"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Language_model_benchmark",
+        "https://en.wikipedia.org/wiki/Large_language_model"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 84096.053,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
   },
   {
     "case_id": "agent-10",
     "part": "agent",
-    "trace_id": "a4e0fa043ad54f0998cef01146d18150",
+    "trace_id": "4dd2e0d93e514ab880ceb27233474a71",
     "input": "Explain fine tuning versus prompting for generative AI applications.",
-    "timestamp": "2026-12-04T08:35:48.768967+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T09:52:06.287098+00:00",
+    "tokens_in": 1204,
+    "tokens_out": 448,
+    "correctness": true,
+    "groundedness": true,
+    "output": {
+      "run_id": "b3d6fb801be54f148bd6d798d77fff6d",
+      "task": "Explain fine tuning versus prompting for generative AI applications.",
+      "student_number": "",
+      "report": "- Fine-tuning adapts a model trained on one task for a different, usually more specific task [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- It is a form of transfer learning, reusing knowledge from initial training [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- Prompt engineering involves structuring natural language inputs for AI models [https://en.wikipedia.org/wiki/Prompt_engineering].\n- Context engineering manages non-prompt and prompt contexts for AI models [https://en.wikipedia.org/wiki/Prompt_engineering].\n- Fine-tuning is more data-intensive compared to prompt engineering [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- Prompt engineering requires less data but may not match fine-tuning in performance [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- Fine-tuning can be applied to various types of generative AI models [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)].\n- Prompt engineering is more flexible and can be used with different models [https://en.wikipedia.org/wiki/Prompt_engineering].\n- Both methods are crucial for optimizing generative AI applications [https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning), https://en.wikipedia.org/wiki/Prompt_engineering].\n\nSources\nhttps://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)\nhttps://en.wikipedia.org/wiki/Prompt_engineering",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning",
+        "https://en.wikipedia.org/wiki/Prompt_engineering"
+      ],
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "fine tuning versus prompting for generative AI applications"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "fine-tuning (machine learning)"
+          }
+        },
+        {
+          "step": 3,
+          "tool": "wikipedia",
+          "input": {
+            "query": "prompt engineering"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning",
+        "https://en.wikipedia.org/wiki/Prompt_engineering"
+      ]
+    },
+    "status": "completed",
+    "latency_ms": 83502.624,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "model": "qwen2.5:7b"
+  },
+  {
+    "case_id": "agent-01",
+    "part": "agent",
+    "trace_id": "f0e0619caa844874961a7eeb7ea137c7",
+    "input": "Research vector databases and compare their main indexing approaches.",
+    "timestamp": "2026-12-04T10:07:23.731605+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2847,
+    "tokens_out": 1068,
     "correctness": false,
-    "groundedness": null,
+    "groundedness": false,
     "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.044,
-    "cost_usd": 0.0
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Vector databases store and retrieve embeddings in vector space [https://en.wikipedia.org/wiki/Vector_database].\n- They implement approximate nearest neighbor algorithms for semantic similarity searches [https://en.wikipedia.org/wiki/Vector_database].\n- Hnsw indexing is used for efficient nearest neighbor search [https://en.wikipedia.org/wiki/Hnsw].\n- Vector databases are used in recommendations engines and retrieval-augmented generation [https://en.wikipedia.org/wiki/Vector_database].\n- They are suitable for similarity search and multi-modal search [https://en.wikipedia.org/wiki/Vector_database].\n- Traditional databases focus on exact match lookups, unlike vector databases [https://en.wikipedia.org/wiki/Vector_database].\n- Vector databases support object detection and semantic search applications [https://en.wikipedia.org/wiki/Vector_database].\n\nSources\nhttps://en.wikipedia.org/wiki/Vector_database\nhttps://en.wikipedia.org/wiki/Hnsw",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "vector databases indexing approaches"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "vector database"
+          }
+        },
+        {
+          "step": 3,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "Hnsw indexing approach"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Vector_database"
+      ]
+    },
+    "latency_ms": 135032.374,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report is shorter than the required 100 words"
+  },
+  {
+    "case_id": "agent-02",
+    "part": "agent",
+    "trace_id": "2b4abe030ddf44809273d9a493114979",
+    "input": "Explain how generative AI systems create text and outline key limitations.",
+    "timestamp": "2026-12-04T10:09:38.768321+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 3339,
+    "tokens_out": 743,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Generative AI models learn from training data to generate text, images, videos, or audio.\n- They use machine learning to identify patterns and structures in the data.\n- Input prompts guide the model to generate new content.\n- NLG systems convert non-linguistic information into human-readable text.\n- Generative models can produce large volumes of text quickly.\n- However, they may generate biased or incorrect information.\n- The quality of generated content depends on the training data.\n- Overfitting can limit the model's ability to generalize.\n- Sources\nhttps://en.wikipedia.org/wiki/Generative_AI\nhttps://en.wikipedia.org/wiki/Natural_language_generation",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "generative AI systems create text"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "generative AI"
+          }
+        },
+        {
+          "step": 3,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "limitations of generative AI systems"
+          }
+        },
+        {
+          "step": 4,
+          "tool": "wikipedia",
+          "input": {
+            "query": "text generation"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Generative_AI",
+        "https://en.wikipedia.org/wiki/Natural_language_generation"
+      ]
+    },
+    "latency_ms": 87534.797,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report must end with a \"Sources\" section"
+  },
+  {
+    "case_id": "agent-03",
+    "part": "agent",
+    "trace_id": "6b1ac5794e7c4d20b853010237bef53b",
+    "input": "Research retrieval augmented generation architecture and its main components.",
+    "timestamp": "2026-12-04T10:11:06.306355+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2795,
+    "tokens_out": 983,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Retrieval-Augmented Generation (RAG) enhances large language models (LLMs) by integrating external data.\n- LLMs first consult a set of documents before responding to user queries.\n- This method supplements LLMs with non-public or updated information.\n- RAG allows chatbots to access internal company data or authoritative sources.\n- The technique was first proposed in 2020 and has since gained widespread adoption.\n- RAG enables LLMs to generate more accurate and up-to-date responses.\n- This approach is particularly useful for domain-specific applications.\n- RAG enhances the flexibility and utility of LLMs in various contexts.\n- The technique supports the integration of diverse and specialized information.\n\nSources\nhttps://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "retrieval augmented generation architecture"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "Retrieval-Augmented Generation"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Retrieval-augmented_generation"
+      ]
+    },
+    "latency_ms": 113617.523,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Every factual sentence must include a source URL"
+  },
+  {
+    "case_id": "agent-04",
+    "part": "agent",
+    "trace_id": "48de650ab2af446b91c0e46a9172902f",
+    "input": "Compare common embedding model approaches for semantic search.",
+    "timestamp": "2026-12-04T10:12:59.926860+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2668,
+    "tokens_out": 780,
+    "correctness": false,
+    "groundedness": true,
+    "status": "error",
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Embedding models convert text into numerical vectors for semantic understanding. [https://en.wikipedia.org/wiki/Semantic_search]\n- Word2Vec creates vector representations based on co-occurrence statistics. [https://en.wikipedia.org/wiki/Semantic_search]\n- GloVe uses global word co-occurrence statistics for embeddings. [https://en.wikipedia.org/wiki/Semantic_search]\n- BERT employs transformers for contextualized embeddings. [https://en.wikipedia.org/wiki/Semantic_search]\n- ELMo generates embeddings based on the entire context of a word. [https://en.wikipedia.org/wiki/Semantic_search]\n- FastText extends Word2Vec to subword information. [https://en.wikipedia.org/wiki/Semantic_search]\n- Siamese networks compare embeddings for similarity. [https://en.wikipedia.org/wiki/Semantic_search]\n- Semantic search improves search accuracy by understanding intent. [https://en.wikipedia.org/wiki/Semantic_search]\n\nSources\nhttps://en.wikipedia.org/wiki/Semantic_search\nhttps://en.wikipedia.org/wiki/Semantic_search",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "embedding model approaches for semantic search"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "embedding model approaches for semantic search"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Semantic_search"
+      ]
+    },
+    "latency_ms": 89919.96,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report is shorter than the required 100 words"
+  },
+  {
+    "case_id": "agent-06",
+    "part": "agent",
+    "trace_id": "8b0911bd9e6c40bab6a0288162bbaa6d",
+    "input": "Explain how data analytics supports business decision making.",
+    "timestamp": "2026-12-04T10:14:29.850394+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 3129,
+    "tokens_out": 549,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Data analytics involves systematic computational analysis of data.\n- It helps in discovering and interpreting meaningful patterns.\n- Analytics supports decision-making by applying data patterns.\n- Recorded information-rich areas benefit significantly from analytics.\n- Statistics, computer programming, and operations research are applied.\n- Analytics falls under the broader term of data science.\n- It aids in quantifying performance and improving decision-making.\n- Effective decision-making is enhanced through the use of analytics.\n- Analytics is crucial for understanding and leveraging data effectively.\n\nSources\nhttps://en.wikipedia.org/wiki/Analytics",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "data analytics business decision making"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "data analytics business decision making"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Analytics"
+      ]
+    },
+    "latency_ms": 63324.069,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report is shorter than the required 100 words"
+  },
+  {
+    "case_id": "agent-07",
+    "part": "agent",
+    "trace_id": "29f6bc72560a402e90b7434a058d4139",
+    "input": "Compare cloud computing service models and their tradeoffs.",
+    "timestamp": "2026-12-04T10:15:33.177918+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2390,
+    "tokens_out": 1014,
+    "correctness": false,
+    "groundedness": true,
+    "status": "error",
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Cloud computing offers three main service models: Infrastructure as a Service (IaaS), Platform as a Service (PaaS), and Software as a Service (SaaS) [https://en.wikipedia.org/wiki/Cloud_computing].\n- IaaS provides virtualized computing resources over the internet [https://en.wikipedia.org/wiki/Cloud_computing].\n- PaaS offers a platform allowing customers to develop, run, and manage applications without the complexity of building and maintaining the infrastructure [https://en.wikipedia.org/wiki/Cloud_computing].\n- SaaS delivers software applications over the internet, eliminating the need for installation and maintenance [https://en.wikipedia.org/wiki/Cloud_computing].\n- IaaS is highly customizable but requires more technical expertise [https://en.wikipedia.org/wiki/Cloud_computing].\n- PaaS simplifies application development but limits customization [https://en.wikipedia.org/wiki/Cloud_computing].\n- SaaS is easy to use but may have limited scalability [https://en.wikipedia.org/wiki/Cloud_computing].\n- The ISO defines cloud computing as a paradigm for enabling network access to a scalable and elastic pool of shareable resources [https://en.wikipedia.org/wiki/Cloud_computing].\n\nSources\nhttps://en.wikipedia.org/wiki/Cloud_computing\nhttps://en.wikipedia.org/wiki/Cloud_computing",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "cloud computing service models"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "cloud computing service models"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Cloud_computing"
+      ]
+    },
+    "latency_ms": 114105.946,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report must list at least two source URLs"
+  },
+  {
+    "case_id": "agent-08",
+    "part": "agent",
+    "trace_id": "62c26a5b998a484da6aaee86c0292488",
+    "input": "Research the skills and practices involved in AI engineering.",
+    "timestamp": "2026-12-04T10:17:27.287406+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2467,
+    "tokens_out": 849,
+    "correctness": false,
+    "groundedness": true,
+    "status": "error",
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- AI engineering involves applying engineering principles to create scalable AI solutions. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- It merges aspects of data engineering and software engineering for practical applications. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- AI engineers must understand machine learning algorithms and their implementation. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- They also need to handle data preprocessing and feature engineering. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- Ensuring the reliability and robustness of AI models is a key practice. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- AI engineering includes the deployment of AI models in real-world scenarios. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- Scalability and efficiency are crucial in the development of AI systems. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n- Collaboration with domain experts is essential for effective AI engineering. [https://en.wikipedia.org/wiki/Artificial_intelligence_engineering]\n\nSources\nhttps://en.wikipedia.org/wiki/Artificial_intelligence_engineering",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "AI engineering skills and practices"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "AI engineering"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Artificial_intelligence_engineering"
+      ]
+    },
+    "latency_ms": 96184.04,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report must list at least two source URLs"
+  },
+  {
+    "case_id": "agent-09",
+    "part": "agent",
+    "trace_id": "deedd5f8e8ed49a494a9cb2b0f258571",
+    "input": "Research vector search and approximate nearest neighbor algorithms.",
+    "timestamp": "2026-12-04T10:19:03.474838+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2875,
+    "tokens_out": 773,
+    "correctness": false,
+    "groundedness": false,
+    "status": "error",
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Vector search algorithms represent a method for querying and retrieving data based on vector similarity.\n- They are widely used in information retrieval and recommendation systems.\n- Approximate nearest neighbor algorithms are used to find the closest points to a query point in high-dimensional spaces.\n- These algorithms are crucial for efficient similarity search in large datasets.\n- The k-NN algorithm is a non-parametric method used for classification and regression.\n- It works by finding the k nearest data points in the feature space.\n- The k-NN classifier assigns a label based on the majority vote of its k nearest neighbors.\n- The k-NN algorithm was first developed by Evelyn Fix and Joseph Hodges in 1951.\n- Thomas Cover later expanded the use of k-NN in various applications.\n\nSources\nhttps://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm\nhttps://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "vector search algorithms"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "approximate nearest neighbor algorithms"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm"
+      ]
+    },
+    "latency_ms": 89861.308,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Every factual sentence must include a source URL"
   },
   {
     "case_id": "agent-11",
     "part": "agent",
-    "trace_id": "9c234e87ee7a4c7f99b3aa9d974fc0a4",
+    "trace_id": "52efcfd12de141a8991b78626bcfff2e",
     "input": "Research strategies for chunking and indexing documents in a RAG system.",
-    "timestamp": "2026-12-04T08:35:48.771202+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T10:20:33.339508+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2859,
+    "tokens_out": 959,
     "correctness": false,
-    "groundedness": null,
+    "groundedness": true,
     "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.039,
-    "cost_usd": 0.0
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Chunking involves dividing documents into smaller, manageable segments for efficient processing [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- Indexing creates a searchable database of document content for quick retrieval [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- RAG systems use chunking to break down documents into relevant parts [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- Indexing in RAG systems helps in locating specific information quickly [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- Chunking strategies include sentence-level, paragraph-level, and topic-based segmentation [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- Indexing methods involve creating inverted indexes or hash tables for efficient search [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- RAG systems enhance document understanding by integrating external data sources [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n- The RAG technique was first proposed in 2020 for improving LLMs' information retrieval capabilities [https://en.wikipedia.org/wiki/Retrieval-augmented_generation].\n\nSources\nhttps://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "strategies for chunking and indexing documents in a RAG system"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "Retrieval-Augmented Generation (RAG)"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Retrieval-augmented_generation"
+      ]
+    },
+    "latency_ms": 111837.812,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report must list at least two source URLs"
   },
   {
     "case_id": "agent-12",
     "part": "agent",
-    "trace_id": "8ca8afd380da4510a28e435720b14a5e",
+    "trace_id": "ca8732dfe2ce4b5ba06bc2f90da65c3a",
     "input": "Compare text embedding models and how to choose one for retrieval.",
-    "timestamp": "2026-12-04T08:35:48.773356+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T10:22:25.180696+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 3676,
+    "tokens_out": 1213,
     "correctness": false,
-    "groundedness": null,
+    "groundedness": false,
     "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.047,
-    "cost_usd": 0.0
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Text embedding models represent words as vectors capturing their meanings.\n- These vectors enable closer semantic similarity between semantically similar words.\n- Word embeddings are derived using language modeling and feature learning techniques.\n- Models like Word2Vec and GloVe are popular for creating word embeddings.\n- For retrieval tasks, choosing a model depends on specific needs.\n- Consider the size and complexity of the model for performance.\n- Evaluate the model’s ability to handle the vocabulary size required.\n- Assess the model’s performance on relevant benchmarks.\n- RAG techniques enhance retrieval by integrating external data.\n- RAG supports the use of non-public or domain-specific information.\n- RAG was first proposed in 2020 and has gained widespread adoption.\n\nSources\nhttps://en.wikipedia.org/wiki/Word_embedding\nhttps://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "text embedding models comparison"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "text embedding models"
+          }
+        },
+        {
+          "step": 3,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "how to choose text embedding model for retrieval"
+          }
+        },
+        {
+          "step": 4,
+          "tool": "wikipedia",
+          "input": {
+            "query": "retrieval systems"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "https://en.wikipedia.org/wiki/Word_embedding"
+      ]
+    },
+    "latency_ms": 145467.516,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Every factual sentence must include a source URL"
   },
   {
     "case_id": "agent-13",
     "part": "agent",
-    "trace_id": "36d27c293d274ee0b34f8688c064d2ed",
+    "trace_id": "a7bbd2abe5934113a5c507d4a3d8a3a4",
     "input": "Research benchmark design, human evaluation, and automated scoring for LLMs.",
-    "timestamp": "2026-12-04T08:35:48.775378+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T10:24:50.651570+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 3352,
+    "tokens_out": 819,
     "correctness": false,
-    "groundedness": null,
+    "groundedness": true,
     "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.046,
-    "cost_usd": 0.0
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- LLM-as-a-Judge uses LLMs to assess text quality against criteria. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n- Human evaluation involves direct human judgment of LLM outputs. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n- Language model benchmarks test LLMs on various NLP tasks. [https://en.wikipedia.org/wiki/Language_model_benchmark]\n- LLM benchmarks help compare models in language understanding and generation. [https://en.wikipedia.org/wiki/Language_model_benchmark]\n- Human evaluators provide ground truth for LLM performance. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n- Automated scoring systems can reduce human evaluation costs. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n- LLM benchmarks are evolving with AI agent benchmarks. [https://en.wikipedia.org/wiki/Language_model_benchmark]\n- LLM-as-a-Judge is a scalable alternative to human annotation. [https://en.wikipedia.org/wiki/LLM-as-a-Judge]\n\nSources\nhttps://en.wikipedia.org/wiki/LLM-as-a-Judge\nhttps://en.wikipedia.org/wiki/Language_model_benchmark",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "benchmark design for LLMs"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "human evaluation for LLMs"
+          }
+        },
+        {
+          "step": 3,
+          "tool": "wikipedia",
+          "input": {
+            "query": "LLM evaluation"
+          }
+        },
+        {
+          "step": 4,
+          "tool": "wikipedia",
+          "input": {
+            "query": "LLM benchmark"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/LLM-as-a-Judge",
+        "https://en.wikipedia.org/wiki/Language_model_benchmark"
+      ]
+    },
+    "latency_ms": 110938.801,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report is shorter than the required 100 words"
   },
   {
     "case_id": "agent-14",
     "part": "agent",
-    "trace_id": "5c89f32d442a4543bfa4626d4cfbacfc",
+    "trace_id": "a423f43f28f249c69ead41d1525ce58d",
     "input": "Explain data analytics workflows from data preparation to communication.",
-    "timestamp": "2026-12-04T08:35:48.777908+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T10:26:41.621096+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2465,
+    "tokens_out": 713,
     "correctness": false,
-    "groundedness": null,
+    "groundedness": true,
     "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.049,
-    "cost_usd": 0.0
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Data analytics workflows involve data preparation, cleaning, and transformation [https://en.wikipedia.org/wiki/Analytics].\n- Next, data is modeled and analyzed using statistical methods and algorithms [https://en.wikipedia.org/wiki/Analytics].\n- Following analysis, insights are interpreted and validated for accuracy [https://en.wikipedia.org/wiki/Analytics].\n- Finally, findings are communicated through reports and visualizations [https://en.wikipedia.org/wiki/Analytics].\n- Data preparation includes cleaning, integrating, and transforming raw data [https://en.wikipedia.org/wiki/Analytics].\n- Cleaning data removes inconsistencies and errors to ensure quality [https://en.wikipedia.org/wiki/Analytics].\n- Transformation involves structuring data for analysis, often using ETL processes [https://en.wikipedia.org/wiki/Analytics].\n- Communication of results helps stakeholders make informed decisions [https://en.wikipedia.org/wiki/Analytics].\n\nSources\nhttps://en.wikipedia.org/wiki/Analytics\nhttps://en.wikipedia.org/wiki/Analytics",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "data analytics workflows"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "data analytics"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Analytics"
+      ]
+    },
+    "latency_ms": 85002.722,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report is shorter than the required 100 words"
   },
   {
     "case_id": "agent-15",
     "part": "agent",
-    "trace_id": "f279b9d81b9342a49808cd88abfed802",
+    "trace_id": "2f170afeec8440fea61e8131bc83ba78",
     "input": "Research cloud infrastructure patterns for deploying AI services.",
-    "timestamp": "2026-12-04T08:35:48.780813+00:00",
-    "tokens_in": 0,
-    "tokens_out": 0,
+    "timestamp": "2026-12-04T10:28:06.627191+00:00",
+    "model": "qwen2.5:7b",
+    "tokens_in": 2995,
+    "tokens_out": 888,
     "correctness": false,
-    "groundedness": null,
+    "groundedness": true,
     "status": "error",
-    "error": "missing LLM_BASE_URL, LLM_API_KEY, or LLM_MODEL configuration",
-    "latency_ms": 0.047,
-    "cost_usd": 0.0
+    "error": "ValueError: evaluation failed",
+    "output": {
+      "report": "- Cloud infrastructure supports scalable and elastic resources for AI services [https://en.wikipedia.org/wiki/Cloud_computing].\n- Generative AI models learn from large datasets to produce new data [https://en.wikipedia.org/wiki/Generative_AI].\n- Infrastructure as a Service (IaaS) provides scalable computing resources [https://en.wikipedia.org/wiki/Cloud_computing].\n- Platform as a Service (PaaS) offers development tools and runtime environments [https://en.wikipedia.org/wiki/Cloud_computing].\n- Software as a Service (SaaS) delivers AI applications over the internet [https://en.wikipedia.org/wiki/Cloud_computing].\n- Containerization tools like Docker facilitate deployment of AI services [https://en.wikipedia.org/wiki/Cloud_computing].\n- Orchestration tools like Kubernetes manage containerized AI applications [https://en.wikipedia.org/wiki/Cloud_computing].\n- Virtualization technologies enhance resource utilization for AI workloads [https://en.wikipedia.org/wiki/Cloud_computing].\n\nSources\nhttps://en.wikipedia.org/wiki/Cloud_computing\nhttps://en.wikipedia.org/wiki/Generative_AI",
+      "trace": [
+        {
+          "step": 1,
+          "tool": "serpapi_search",
+          "input": {
+            "query": "cloud infrastructure patterns for deploying AI services"
+          }
+        },
+        {
+          "step": 2,
+          "tool": "wikipedia",
+          "input": {
+            "query": "cloud infrastructure"
+          }
+        },
+        {
+          "step": 3,
+          "tool": "wikipedia",
+          "input": {
+            "query": "AI services"
+          }
+        }
+      ],
+      "tool_urls": [
+        "https://en.wikipedia.org/wiki/Cloud_computing",
+        "https://en.wikipedia.org/wiki/Generative_AI"
+      ]
+    },
+    "latency_ms": 103441.743,
+    "cost_usd": 0.0,
+    "langfuse_exported": true,
+    "failure_cause": "Research report is shorter than the required 100 words"
   }
 ]
