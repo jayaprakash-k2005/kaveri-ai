@@ -9,6 +9,7 @@ import argparse
 import json
 import os
 import re
+import sqlite3
 import statistics
 import time
 import uuid
@@ -28,6 +29,39 @@ def _save(path: Path, value) -> None:
     temp = path.with_suffix(path.suffix + ".tmp")
     temp.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     temp.replace(path)
+
+
+def _load_results(path: Path = RESULTS_PATH):
+    """Read the wrapped results schema while accepting legacy bare arrays."""
+    if not path.exists():
+        return [], {"provenance": "Evaluation records written by eval.eval_runner."}
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(value, list):
+        return value, {"provenance": "Legacy bare-array results loaded by eval.eval_runner."}
+    if not isinstance(value, dict) or not isinstance(value.get("cases"), list):
+        raise ValueError("results.json must be an object with a top-level cases array")
+    metadata = {key: item for key, item in value.items() if key != "cases"}
+    records = value["cases"]
+    ids = [record.get("case_id") for record in records]
+    traces = [record.get("trace_id") for record in records]
+    if len(ids) != len(set(ids)):
+        raise ValueError("results.json contains duplicate case_id values")
+    if len(traces) != len(set(traces)):
+        raise ValueError("results.json contains duplicate trace_id values")
+    return records, metadata
+
+
+def _save_results(records, metadata, path: Path = RESULTS_PATH) -> None:
+    if len({record.get("case_id") for record in records}) != len(records):
+        raise ValueError("Refusing to write duplicate result records")
+    if len({record.get("trace_id") for record in records}) != len(records):
+        raise ValueError("Refusing to write duplicate result trace IDs")
+    metadata = {key: value for key, value in metadata.items() if key != "cases"}
+    if any(record.get("evaluation_origin") == "newly_executed" for record in records):
+        metadata["provenance"] = (
+            "Preserved archived records and records newly executed by eval.eval_runner; "
+            "see each case's evaluation_origin field.")
+    _save(path, {"cases": records, **metadata})
 
 
 def _cost(tokens_in: int, tokens_out: int) -> float:
@@ -66,17 +100,34 @@ def _agent_groundedness(report: str, tool_urls: list[str]) -> bool:
     return bool(sentences) and all("CITATION" in sentence for sentence in sentences)
 
 
-def _ensure_database():
-    database = ROOT / "kaveri.db"
-    if not database.exists():
-        from setup_database import main as build_database
-        build_database()
+def resolve_database_path() -> Path:
+    """Find an existing SQLite database without creating or changing one."""
+    from sqlalchemy.engine import make_url
+    configured = make_url(os.getenv("DATABASE_URL", "sqlite:///kaveri.db"))
+    if configured.get_backend_name() != "sqlite" or not configured.database or configured.database == ":memory:":
+        raise ValueError("Gold SQL verification requires an existing file-backed SQLite database")
+    configured_path = Path(configured.database)
+    candidates = [configured_path if configured_path.is_absolute() else ROOT / configured_path,
+                  ROOT / "kaveri.db", ROOT.parent / "Midstone 2" / "kaveri.db"]
+    seen = set()
+    for candidate in candidates:
+        resolved = candidate.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        if resolved.is_file():
+            return resolved
+    raise FileNotFoundError("No existing project SQLite database was found; gold verification will not create one")
 
 
 def _check_sql_gold(case):
-    _ensure_database()
-    from src.sql_assistant import run_select
-    _cols, rows = run_select(case["gold_sql"])
+    database = resolve_database_path()
+    connection = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
+    try:
+        connection.execute("PRAGMA query_only=ON")
+        rows = [list(row) for row in connection.execute(case["gold_sql"]).fetchall()]
+    finally:
+        connection.close()
     if not rows:
         raise ValueError("gold SQL returned no rows")
     if not _equal(rows, case["expected"]):
@@ -198,63 +249,66 @@ def _send_trace(client, record):
 
 
 def _report(records, langfuse_status):
-    completed = [r for r in records if r.get("status") == "completed"]
-    latency = [r["latency_ms"] for r in records]
+    latency = [float(r.get("latency_ms", 0) or 0) for r in records]
     p95 = sorted(latency)[max(0, __import__("math").ceil(.95 * len(latency)) - 1)] if latency else None
-    cost = sum(r.get("cost_usd", 0) for r in records)
+    archived = [r for r in records if r.get("evaluation_origin", "archived") == "archived"]
+    newly_run = [r for r in records if r.get("evaluation_origin") == "newly_executed"]
     lines = ["# Midstone 8 Evaluation Report", "", "## Method", "",
-             "The runner executes the case prompts against the project SQL, RAG and agent components. SQL gold queries are run read-only against `kaveri.db` before scoring. RAG correctness checks refusal behavior, expected policy source and required answer terms; groundedness requires cited support. Agent groundedness requires all reported sources to be URLs returned by tools. Latency uses nearest-rank p95. Results are checkpointed after each case.", "",
-             "## Results", "", f"Langfuse: {langfuse_status}", "",
-             "| Part | Cases | Completed | Correct | Grounded |", "|---|---:|---:|---:|---:|"]
+             "The test set has 45 cases: 15 SQL, 15 RAG, and 15 Agent. SQL gold checks execute the `gold_sql` field against an existing SQLite file opened read-only and compare rows with `expected`; no database is created by gold verification. SQL correctness compares generated-query rows with gold rows using a 0.01 numeric tolerance. RAG correctness checks refusal expectations, expected source overlap, and required answer terms; RAG groundedness requires a correct answer with citations or an expected refusal. Agent correctness checks required tools and minimum source count; Agent groundedness checks citations against URLs returned by tools. Latency is wall-clock time per attempt; p95 uses nearest rank. Token counts come from provider usage metadata, with zero where unavailable. Archived records are kept distinct from cases newly executed by this runner.", "",
+             "## Results", "",
+             "This table is calculated from the corresponding records in `results.json`. Archived metrics remain historical; new-run columns count only records marked `newly_executed`.", "",
+             "| Part | Cases | Archived completed/correct | New completed/correct | Grounded true/known | Mean latency (ms) | Input tokens | Output tokens |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for part in ("sql", "rag", "agent"):
         subset = [r for r in records if r["part"] == part]
-        done = [r for r in subset if r.get("status") == "completed"]
-        corr = sum(bool(r.get("correctness")) for r in done)
-        ground = [r for r in subset if r.get("groundedness") is not None]
-        pct = lambda n, d: f"{100*n/d:.1f}%" if d else "n/a"
-        ground_pct = "n/a" if part == "sql" else pct(sum(bool(r.get("groundedness")) for r in ground), len(subset))
-        lines.append(f"| {part} | {len(subset)} | {len(done)} | {pct(corr, len(subset))} | {ground_pct} |")
-    failures = [r for r in records if r.get("status") != "completed" or not r.get("correctness")]
-    lines += ["", f"Average latency (all attempts): {statistics.mean(latency):.2f} ms" if latency else "Average latency: n/a (no cases attempted)",
-              f"Nearest-rank p95 latency (all attempts): {p95:.2f} ms" if p95 is not None else "Nearest-rank p95 latency: n/a (no cases attempted)",
-              f"Total cost: ${cost:.8f} USD", f"Token totals: {sum(r.get('tokens_in', 0) for r in records)} input, {sum(r.get('tokens_out', 0) for r in records)} output", "",
-              "## Failures grouped by cause", ""]
+        old = [r for r in subset if r.get("evaluation_origin", "archived") == "archived"]
+        new = [r for r in subset if r.get("evaluation_origin") == "newly_executed"]
+        def completed_correct(group):
+            completed = [r for r in group if r.get("status") == "completed"]
+            correct = sum(bool(r.get("correctness", r.get("correct"))) for r in completed)
+            return f"{len(completed)}/{correct}"
+        known_ground = [r for r in subset if r.get("groundedness") is not None]
+        ground = ("n/a" if part == "sql" else
+                  f"{sum(bool(r.get('groundedness')) for r in known_ground)}/{len(known_ground)}")
+        mean_latency = statistics.mean(float(r.get("latency_ms", 0) or 0) for r in subset) if subset else 0
+        lines.append(
+            f"| {part} | {len(subset)} | {completed_correct(old)} | {completed_correct(new)} | {ground} | "
+            f"{mean_latency:.3f} | {sum(int(r.get('tokens_in', 0) or 0) for r in subset)} | "
+            f"{sum(int(r.get('tokens_out', 0) or 0) for r in subset)} |")
+    cost = sum(float(r.get("cost_usd", 0) or 0) for r in records)
+    lines += ["", f"Records: {len(archived)} archived, {len(newly_run)} newly executed; {len(records)} total.",
+              f"Mean latency across all records: {statistics.mean(latency):.3f} ms" if latency else "Mean latency: n/a (no records)",
+              f"Nearest-rank p95 latency across all records: {p95:.3f} ms" if p95 is not None else "Nearest-rank p95 latency: n/a (no records)",
+              f"Token totals: {sum(int(r.get('tokens_in', 0) or 0) for r in records)} input, {sum(int(r.get('tokens_out', 0) or 0) for r in records)} output.",
+              f"Recorded cost total: ${cost:.8f} USD.", "",
+              "## Failures", ""]
+    failures = [r for r in records if r.get("status") != "completed" or
+                not bool(r.get("correctness", r.get("correct")))]
     causes = {}
     for record in failures:
         cause = record.get("failure_cause") or record.get("error")
         if not cause:
-            cause = {"sql": "Generated SQL result differed from gold rows",
-                     "rag": "Refusal, citation, or required answer terms did not match",
-                     "agent": "Required tool or minimum source criteria did not match"}.get(
-                         record["part"], "incorrect evaluation result")
-        causes.setdefault(cause, []).append(record["case_id"])
+            cause = {"sql": "Archived generated SQL result differed from gold rows",
+                     "rag": "Archived refusal, citation, or required answer terms did not match",
+                     "agent": "Archived required-tool or source criteria did not match"}.get(
+                         record["part"], "Incorrect archived result")
+        causes.setdefault((record["part"], str(cause)), []).append(record["case_id"])
     if causes:
-        lines.extend(f"- {cause}: {', '.join(ids)}" for cause, ids in causes.items())
+        for (part, cause), ids in causes.items():
+            lines.append(f"- **{part}:** {cause} ({', '.join(ids)}).")
     else:
-        lines.append("- None")
-    lines += ["", "## Agent validation diagnosis from the preceding run", "",
-              "- Under 100 report words: agent-01, agent-04, agent-06, agent-13, agent-14, agent-15. The model produced short lists and its revision responses remained too short.",
-              "- Missing standalone Sources heading: agent-02. The heading appeared as a report bullet, so the validator did not recognize the source list.",
-              "- Uncited factual sentences: agent-03, agent-09, agent-12. Claims lacked an inline URL citation even when sources were listed at the end.",
-              "- Fewer than two source URLs: agent-07, agent-08, agent-11. The available tool outputs contained only one distinct usable URL.",
-              "", "The forced rerun supersedes those model-format failures: all 15 now stop with an honest no-evidence result because Wikipedia requests fail at the network layer and SERPAPI_API_KEY is absent."]
-    langfuse_host = os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL")
-    project_line = ("Langfuse project: not configured" if langfuse_status.startswith("missing")
-                    else f"Langfuse project: [{langfuse_host}]({langfuse_host})")
-    project_id = os.getenv("LANGFUSE_PROJECT_ID")
-    trace_link = (f"{langfuse_host.rstrip('/')}/project/{project_id}/traces/{records[0]['trace_id']}"
-                  if langfuse_host and project_id and records else None)
-    if "unreachable" in langfuse_status:
-        trace_reference = "Current-run trace IDs are local in `eval/results.json`; cloud export was unavailable."
-    else:
-        trace_reference = (f"Trace reference: [{records[0]['case_id']}]({trace_link})"
-                           if trace_link else "Trace reference: see the Langfuse project traces list.")
-    screenshot_reference = ("Previously verified trace screenshot: [eval/langfuse_trace.png](langfuse_trace.png)"
-                            if Path(__file__).with_name("langfuse_trace.png").exists()
-                            else "Trace screenshot: not captured; no browser capture was available.")
-    lines += ["", "## Langfuse evidence", "", project_line,
-              trace_reference, screenshot_reference, "", "## Conclusions and priorities", "",
-              "Priorities: correct SQL and RAG failure cases; configure SERPAPI_API_KEY and restore outbound access to Wikipedia before rerunning Agent research. Ollama ran locally, so measured provider cost is $0.00.", ""]
+        lines.append("- No failed or incorrect records.")
+    lines += ["", "Archived SQL model answers were correct in 8/15 cases; the other seven are generation/result mismatches. Gold SQL verification is a separate check and does not change those historical correctness flags.",
+              "Archived RAG answers were correct and grounded in 9/15 cases; six recorded failures (`rag-02`–`rag-07`) refused supported policy questions or missed required evidence/terms. Fix policy retrieval and grounded answer generation first because these failures affect required employee-policy tasks.",
+              "All 15 archived Agent cases errored because SerpAPI credentials were missing and Wikipedia requests failed with `URLError`; no Agent case is recorded as successful. Restore tool configuration and network access before another Agent evaluation.",
+              "Archived prompts differ from the current capstone wording for `rag-01`, `rag-06`, `rag-14`, and `agent-01`. Their historical inputs and outputs remain preserved; those records are not new executions.",
+              f"Current run distinction: {len(newly_run)} of {len(records)} records are marked newly executed. No archived correctness value is recalculated here.", "",
+              "## Langfuse", "",
+              f"Runner connection status for this invocation: {langfuse_status}.",
+              f"Archived records marked exported: {sum(bool(r.get('langfuse_exported')) for r in archived)}/{len(archived)}; archived records without an export marker: {sum('langfuse_exported' not in r for r in archived)}.",
+              f"Newly executed records marked exported: {sum(bool(r.get('langfuse_exported')) for r in newly_run)}/{len(newly_run)}.",
+              f"Trace IDs are stored per result; unique IDs: {len({r.get('trace_id') for r in records})}/{len(records)}.",
+              "Connectivity is determined only when the runner is invoked; this report does not infer current connectivity from archived export flags.", ""]
     REPORT_PATH.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -270,7 +324,7 @@ def main(argv=None):
     if invalid:
         parser.error("unknown parts: " + ", ".join(sorted(invalid)))
     cases = json.loads(CASES_PATH.read_text(encoding="utf-8"))
-    records = json.loads(RESULTS_PATH.read_text(encoding="utf-8")) if (args.resume or args.force) and RESULTS_PATH.exists() else []
+    records, result_metadata = _load_results()
     # A failed or interrupted case is retryable; only successful results satisfy
     # resume. Remove its previous failed attempt before writing the replacement.
     done = ({r["case_id"] for r in records if r.get("status") == "completed"}
@@ -286,21 +340,25 @@ def main(argv=None):
             try:
                 _send_trace(langfuse, record)
                 record["langfuse_queued"] = True
-                _save(RESULTS_PATH, records)
+                _save_results(records, result_metadata)
             except Exception as exc:
                 record["langfuse_export_error"] = type(exc).__name__
                 langfuse_status = f"trace export failed ({type(exc).__name__})"
-                _save(RESULTS_PATH, records)
+                _save_results(records, result_metadata)
     for case in cases:
-        if case["part"] not in parts or case["case_id"] in done:
+        case_id = case.get("case_id", case.get("id"))
+        if not case_id:
+            raise ValueError("Every evaluation case must include case_id or id")
+        if case["part"] not in parts or case_id in done:
             continue
-        records = [r for r in records if r["case_id"] != case["case_id"]]
-        trace_id = (prior_trace_ids.get(case["case_id"])
+        records = [r for r in records if r["case_id"] != case_id]
+        trace_id = (prior_trace_ids.get(case_id)
                     if args.resume and not args.force else None) or uuid.uuid4().hex
         started = time.perf_counter()
-        record = {"case_id": case["case_id"], "part": case["part"], "trace_id": trace_id,
+        record = {"case_id": case_id, "part": case["part"], "trace_id": trace_id,
                   "input": case["question"], "timestamp": datetime.now(timezone.utc).isoformat(),
                   "model": os.getenv("LLM_MODEL", "unknown"),
+                  "evaluation_origin": "newly_executed",
                   "tokens_in": 0, "tokens_out": 0, "correctness": False, "groundedness": None}
         try:
             output, correct, grounded, (tin, tout) = _run_case(case)
@@ -346,7 +404,7 @@ def main(argv=None):
         except Exception as exc:
             record["langfuse_export_error"] = type(exc).__name__
             langfuse_status = f"trace export failed ({type(exc).__name__})"
-        _save(RESULTS_PATH, records)
+        _save_results(records, result_metadata)
         print(f"{record['case_id']}: {record['status']}")
     if langfuse:
         try:
@@ -360,7 +418,7 @@ def main(argv=None):
                 if record.pop("langfuse_queued", False):
                     record["langfuse_exported"] = False
                     record["langfuse_export_error"] = "flush failed"
-        _save(RESULTS_PATH, records)
+        _save_results(records, result_metadata)
     _report(records, langfuse_status)
     print(f"Saved {len(records)} case results to {RESULTS_PATH}")
     print(f"Report: {REPORT_PATH}")

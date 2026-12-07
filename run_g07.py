@@ -11,7 +11,7 @@ import sys
 from dotenv import load_dotenv
 
 load_dotenv()
-REGISTER = os.getenv("REGISTER", "0025").strip()
+REGISTER = os.getenv("REGISTER", "").strip()
 if not REGISTER:
     raise ValueError("REGISTER must be set to the exact student number for this assignment.")
 

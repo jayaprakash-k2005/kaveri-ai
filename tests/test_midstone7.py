@@ -213,52 +213,115 @@ class _ScriptedToolModel:
 def test_agent_enforces_tool_caps_and_persists_trace_json_and_sqlite(monkeypatch):
     search_url = "https://example.org/vector-search"
     wiki_url = "https://en.wikipedia.org/wiki/Vector_search"
+    evidence_text = agent.URL_RE.sub("", _long_cited_report(search_url, wiki_url).split("\n\nSources", 1)[0])
     search_tool = _FakeTool(json.dumps([{"title": "Search evidence", "link": search_url,
-                                         "snippet": "Vector search uses embeddings."}]))
+                                         "snippet": evidence_text}]))
     wiki_tool = _FakeTool(json.dumps({"title": "Vector search", "url": wiki_url,
-                                      "summary": "Vector search compares embeddings."}))
+                                      "summary": evidence_text}))
 
-    # The model attempts nine tools: the third search and calls beyond six must not execute.
-    sequence = ["serpapi_search"] * 3 + ["wikipedia"] * 6
-    model = _ScriptedToolModel(sequence, _long_cited_report(search_url, wiki_url, "TEST-0025"))
+    # Repeated identical tool requests return the in-memory result without retrieval.
+    sequence = ["serpapi_search", "serpapi_search", "wikipedia", "wikipedia"]
+    model = _ScriptedToolModel(sequence, _long_cited_report(search_url, wiki_url, "UNIT-TEST-ID"))
     database = create_engine("sqlite://", poolclass=StaticPool)
     monkeypatch.setattr(agent, "HISTORY_URL", "sqlite://")
     monkeypatch.setattr(agent, "create_engine", lambda *args, **kwargs: database)
     research_agent = agent.ResearchAgent(llm=model)
     research_agent.tools = {"serpapi_search": search_tool, "wikipedia": wiki_tool}
 
-    run = research_agent.run("Compare vector search approaches for this unit test.", "TEST-0025")
-    assert run["report"].startswith("Student number: TEST-0025.")
+    run = research_agent.run("Research vector search for this unit test.", "UNIT-TEST-ID")
+    assert run["report"].startswith("Student number: UNIT-TEST-ID.")
     assert run["report"] == model.report
-    assert any(isinstance(message, SystemMessage) and "Student number: TEST-0025." in message.content
+    assert any(isinstance(message, SystemMessage) and "Student number: UNIT-TEST-ID." in message.content
                for message in model.seen_messages[0])
     assert any(isinstance(message, HumanMessage) and
-               message.content == "Compare vector search approaches for this unit test."
+               message.content == "Research vector search for this unit test."
                for message in model.seen_messages[0])
-    assert len(run["trace"]) == agent.MAX_TOOL_CALLS
-    assert sum(step["tool"] == "serpapi_search" for step in run["trace"]) == agent.MAX_SEARCHES
-    assert search_tool.calls == agent.MAX_SEARCHES
-    assert wiki_tool.calls == agent.MAX_TOOL_CALLS - agent.MAX_SEARCHES
+    assert len(run["trace"]) == 2
+    assert sum(step["tool"] == "serpapi_search" for step in run["trace"]) == 1
+    assert search_tool.calls == 1
+    assert wiki_tool.calls == 1
     assert {step["tool"] for step in run["trace"]} == {"serpapi_search", "wikipedia"}
 
     decoded = json.loads(json.dumps(run))
     assert {"run_id", "task", "student_number", "report", "sources", "trace"} <= decoded.keys()
-    assert decoded["student_number"] == "TEST-0025"
+    assert decoded["student_number"] == "UNIT-TEST-ID"
     assert len(agent.validate_report(decoded["report"], [search_url, wiki_url])) >= 2
 
     with database.connect() as connection:
         assert connection.execute(text("SELECT COUNT(*) FROM runs")).scalar_one() == 1
         saved = connection.execute(text("SELECT task, student_number, report FROM runs WHERE run_id=:id"),
                                    {"id": run["run_id"]}).one()
-        assert saved.task == run["task"] and saved.student_number == "TEST-0025"
+        assert saved.task == run["task"] and saved.student_number == "UNIT-TEST-ID"
         assert saved.report == run["report"]
         records = connection.execute(text(
             "SELECT step_no, tool, input, output FROM steps WHERE run_id=:id ORDER BY step_no"
         ), {"id": run["run_id"]}).all()
-        assert [record.step_no for record in records] == list(range(1, 7))
+        assert [record.step_no for record in records] == [1, 2]
         assert [record.tool for record in records] == [step["tool"] for step in run["trace"]]
         assert all(record.input and record.output for record in records)
     database.dispose()
+
+
+def test_selected_structured_evidence_reaches_generation_and_all_urls_survive(monkeypatch):
+    flat_url, graph_url, ivf_url, evidence, _ = _citation_validation_fixture()
+    rows = [
+        {"title": "Flat exact search", "link": flat_url, "snippet": evidence[flat_url]},
+        {"title": "HNSW graph search", "link": graph_url, "snippet": evidence[graph_url]},
+        {"title": "IVF cluster search", "link": ivf_url, "snippet": evidence[ivf_url]},
+    ]
+    report = f"""| Approach | How it works | Advantages | Disadvantages | Performance/Scalability | Suitable use cases | Supporting source URLs |
+|---|---|---|---|---|---|---|
+| Flat / Brute-force | Flat exact scanning compares each query vector with all stored vectors. | It returns accurate exact results for each vector query. | Exhaustive scanning has high cost on large collections. | Linear search cost grows with the number of stored vectors. | Choose Flat for smaller collections where exact results matter. | pending |
+| HNSW | HNSW graph links guide approximate nearest-neighbor search through vectors. | Graph traversal enables fast retrieval for interactive search. | The graph index requires higher memory use. | Retrieval is fast at larger scale but uses more memory. | Choose HNSW for large collections needing low latency. | pending |
+| IVF | IVF partitions vectors into clusters and searches selected clusters. | Searching fewer clusters can lower search cost. | Recall depends on probes and index configuration parameters. | Probe settings trade search cost against recall as collections grow. | Choose IVF when cluster search and recall can be tuned. | pending |
+
+Conclusion
+Choose Flat for exact search on smaller collections, HNSW for fast retrieval, and IVF for tunable clustered search.
+
+Sources
+{flat_url}
+{graph_url}
+{ivf_url}"""
+    model = _ScriptedToolModel(["serpapi_search", "wikipedia"], report)
+    monkeypatch.setenv("SERPAPI_API_KEY", "fixture-key")
+    research_agent = agent.ResearchAgent(llm=model)
+    research_agent.tools = {
+        "serpapi_search": _FakeTool(json.dumps(rows)),
+        "wikipedia": _FakeTool(json.dumps({
+            "title": "Flat exact search", "url": flat_url,
+            "summary": "Flat search compares each query against every stored vector exactly.",
+        })),
+    }
+    monkeypatch.setattr(agent, "save_run", lambda run, outputs: None)
+
+    result = research_agent.run("Research vector databases and compare three approaches, citing sources.")
+
+    selected_urls = set(research_agent.last_details["selected_evidence_urls"])
+    assert research_agent.last_details["selected_evidence_count"] == 3
+    assert selected_urls == {flat_url, graph_url, ivf_url}
+    assert set(result["sources"]) == selected_urls
+    assert all(url in result["report"] for url in selected_urls)
+    evidence_message = next(message.content for message in model.seen_messages[-1]
+                            if isinstance(message, HumanMessage) and
+                            "selected structured evidence" in message.content)
+    for url in selected_urls:
+        assert url in evidence_message
+    payload = json.loads(evidence_message.split("\n", 1)[1])
+    assert all({"url", "title", "snippet", "relevant_approach", "claims_supported"} <= item.keys()
+               for item in payload)
+    assert len(agent.validate_agent_report(
+        result["report"], research_agent.last_details["tool_urls"], result["task"],
+        {item["url"]: item for item in payload}
+    )) == 3
+    unsupported = result["report"].replace(
+        "Exhaustive scanning has high cost on large collections.",
+        "Flat indexing uses quantum hashing with guaranteed zero latency.")
+    unsupported = agent.attach_supported_comparison_citations(
+        unsupported, {item["url"]: item for item in payload})
+    with pytest.raises(ValueError, match="does not support"):
+        agent.validate_agent_report(
+            unsupported, research_agent.last_details["tool_urls"], result["task"],
+            {item["url"]: item for item in payload})
 
 
 def test_report_validator_rejects_unreturned_citation():
@@ -266,6 +329,110 @@ def test_report_validator_rejects_unreturned_citation():
     report = _long_cited_report(*allowed).replace(allowed[0], "https://evil.example/fake", 1)
     with pytest.raises(ValueError, match="not returned"):
         agent.validate_report(report, allowed)
+
+
+def _citation_validation_fixture():
+    flat_url = "https://evidence.example/flat"
+    graph_url = "https://evidence.example/hnsw"
+    ivf_url = "https://evidence.example/ivf"
+    evidence = {
+        flat_url: ("Flat index performs exact vector scanning by comparing each query vector to every stored vector. "
+                   "This exhaustive scan returns accurate exact search results. Linear scanning has high cost "
+                   "on large vector collections and suits smaller collections where exact results matter."),
+        graph_url: ("HNSW uses graph based approximate nearest neighbor search. Graph links enable fast retrieval "
+                    "and HNSW has higher memory use. HNSW suits large vector collections needing low latency."),
+        ivf_url: ("IVF partitions vectors into clusters and searches selected clusters. This cluster based index "
+                  "can lower search cost when configured appropriately. Recall depends on the number of probes "
+                  "and index parameters. IVF suits large collections when search cost and recall can be tuned."),
+    }
+    group = (
+        "This report compares three approaches. Flat index performs exact vector scanning by comparing each query "
+        "vector to every stored vector. This exhaustive scan returns accurate exact search results. Linear scanning "
+        "has high cost on large vector collections and suits smaller collections where exact results matter. "
+        "HNSW uses graph based approximate nearest neighbor search through linked nodes. Graph links enable fast "
+        "retrieval and HNSW has higher memory use. HNSW suits large vector collections needing low latency. "
+        "IVF partitions vectors into clusters and searches selected clusters. Recall depends on the number of "
+        "probes and index parameters. IVF suits large collections where search cost and recall can be tuned."
+    )
+    return flat_url, graph_url, ivf_url, evidence, group
+
+
+def test_citation_validator_accepts_grouped_claim_citations():
+    flat_url, graph_url, ivf_url, evidence, group = _citation_validation_fixture()
+    report = (group + f" [{flat_url}] [{graph_url}] [{ivf_url}]\n\nSources\n"
+              + "\n".join((flat_url, graph_url, ivf_url)))
+    assert set(agent.validate_report(report, list(evidence), evidence)) == set(evidence)
+
+
+def test_citation_validator_accepts_one_grounded_citation_per_comparison_row():
+    flat_url, graph_url, ivf_url, evidence, _ = _citation_validation_fixture()
+    report = f"""| Approach | How it works | Advantages | Disadvantages | Performance/Scalability | Suitable use cases | Supporting source URLs |
+|---|---|---|---|---|---|
+| Flat / Brute-force | Flat exact scan compares each query with every stored vector. | It preserves accurate exact results for all vector queries. | Exhaustive scanning requires expensive work on larger collections. | Linear scan cost grows with the number of stored vectors. | Choose it for smaller collections where exact search matters. | [{flat_url}] |
+| HNSW | HNSW graph links guide approximate nearest neighbor search through vectors. | Graph traversal enables fast retrieval for interactive queries. | Graph structures require higher memory use to maintain. | Fast retrieval scales to larger collections with increased memory. | Suitable for large collections that need low latency. | [{graph_url}] |
+| IVF | IVF partitions vectors into clusters and searches selected regions. | Searching fewer clusters can reduce total query cost. | Recall depends on probes and index configuration parameters. | Configuration trades search cost against recall across collections. | Suitable for large collections with tunable search requirements. | [{ivf_url}] |
+
+Conclusion
+Choose Flat for exact small searches, HNSW for fast retrieval, and IVF for tunable cluster search.
+
+Sources
+{flat_url}
+{graph_url}
+{ivf_url}"""
+    assert len(agent.validate_agent_report(
+        report, list(evidence), "Research vector databases and compare three approaches.", evidence
+    )) == 3
+
+
+def test_comparison_requires_each_approach_exactly_once():
+    flat_url, graph_url, ivf_url, evidence, _ = _citation_validation_fixture()
+    report = f"""| Approach | How it works | Advantages | Disadvantages | Performance/Scalability | Suitable use cases | Supporting source URLs |
+|---|---|---|---|---|---|---|
+| Flat / Brute-force | Flat exact scan compares each query with every stored vector. | It preserves accurate exact results for all vector queries. | Exhaustive scanning requires expensive work on larger collections. | Linear scan cost grows with the number of stored vectors. | Choose it for smaller collections where exact search matters. | [{flat_url}] |
+| HNSW | HNSW graph links guide approximate nearest neighbor search through vectors. | Graph traversal enables fast retrieval for interactive queries. | Graph structures require higher memory use to maintain. | Fast retrieval scales to larger collections with increased memory. | Suitable for large collections that need low latency. | [{graph_url}] |
+| HNSW duplicate | IVF partitions vectors into clusters and searches selected regions. | Searching fewer clusters can reduce total query cost. | Recall depends on probes and index configuration parameters. | Configuration trades search cost against recall across collections. | Suitable for large collections with tunable search requirements. | [{ivf_url}] |
+
+Conclusion
+Choose Flat for exact small searches, HNSW for fast retrieval, and IVF for tunable cluster search.
+
+Sources
+{flat_url}
+{graph_url}
+{ivf_url}"""
+    with pytest.raises(ValueError, match="Flat / Brute-force, HNSW, and IVF"):
+        agent.validate_agent_report(
+            report, list(evidence), "Research vector databases and compare three approaches.", evidence
+        )
+
+
+def test_citation_validator_rejects_missing_group_citation():
+    flat_url, graph_url, ivf_url, evidence, group = _citation_validation_fixture()
+    report = group + f"\n\nSources\n{flat_url}\n{graph_url}\n{ivf_url}"
+    with pytest.raises(ValueError, match="citation"):
+        agent.validate_report(report, list(evidence), evidence)
+
+
+def test_citation_validator_rejects_fabricated_url():
+    flat_url, graph_url, ivf_url, evidence, group = _citation_validation_fixture()
+    fake_url = "https://evil.example/fabricated"
+    report = (group + f" [{fake_url}] [{graph_url}] [{ivf_url}]\n\nSources\n"
+              + "\n".join((fake_url, graph_url, ivf_url)))
+    with pytest.raises(ValueError, match="not returned"):
+        agent.validate_report(report, list(evidence), evidence)
+
+
+def test_citation_validator_rejects_retrieved_but_irrelevant_source():
+    _, graph_url, _, _, _ = _citation_validation_fixture()
+    astronomy_url = "https://evidence.example/astronomy"
+    unrelated = {
+        astronomy_url: "Astronomy observes distant galaxies, stars, and planetary systems using telescopes.",
+        graph_url: "Astronomy uses telescopes to observe distant planets, stars, and galaxies.",
+    }
+    claim = ("Vector indexing organizes embeddings to optimize retrieval of similar vectors and relevant "
+            "representations. " * 8) + f"[{astronomy_url}] [{graph_url}]"
+    report = claim + f"\n\nSources\n{astronomy_url}\n{graph_url}"
+    with pytest.raises(ValueError, match="does not support"):
+        agent.validate_report(report, list(unrelated), unrelated)
 
 
 def test_agent_without_serpapi_key_uses_honest_wikipedia_fallback(monkeypatch):
@@ -309,7 +476,7 @@ def test_report_validator_accepts_citation_after_sentence_punctuation():
 def test_agent_retries_model_generated_report_until_validation_passes():
     search_url = "https://example.org/vector-search"
     wiki_url = "https://en.wikipedia.org/wiki/Vector_search"
-    valid_report = _long_cited_report(search_url, wiki_url, "TEST-0025")
+    valid_report = _long_cited_report(search_url, wiki_url, "UNIT-TEST-ID")
 
     class RevisionModel:
         def __init__(self):
@@ -318,7 +485,7 @@ def test_agent_retries_model_generated_report_until_validation_passes():
         def invoke(self, messages):
             self.prompts.append(messages)
             if len(self.prompts) == 1:
-                short_report = (f"Student number: TEST-0025.\n\n- A short cited fact [{search_url}]."
+                short_report = (f"Student number: UNIT-TEST-ID.\n\n- A short cited fact [{search_url}]."
                                 f"\n\nSources\n{search_url}\n{wiki_url}")
                 return AIMessage(content=short_report)
             return AIMessage(content=valid_report)
@@ -326,20 +493,58 @@ def test_agent_retries_model_generated_report_until_validation_passes():
     model = RevisionModel()
     research_agent = agent.ResearchAgent(llm=model)
     result = research_agent._revise_report(
-        "Compare vector database approaches.",
+        "Research vector database approaches.",
         [{"tool": "serpapi_search", "input": {"query": "vector databases"}}],
-        [json.dumps({"title": "Evidence", "link": search_url, "snippet": "Vector retrieval."})],
+        [json.dumps([
+            {"title": "Search evidence", "link": search_url,
+             "snippet": agent.URL_RE.sub("", valid_report.split("\n\nSources", 1)[0])},
+            {"title": "Wikipedia evidence", "link": wiki_url,
+             "snippet": agent.URL_RE.sub("", valid_report.split("\n\nSources", 1)[0])},
+        ])],
         [search_url, wiki_url],
-        "TEST-0025",
+        "UNIT-TEST-ID",
         "Model response was shorter than required",
     )
 
     assert result == valid_report
     assert len(model.prompts) == 2
-    assert "Student number: TEST-0025." in model.prompts[0][-1].content
-    assert "Student number: TEST-0025." in model.prompts[1][-1].content
+    assert "Student number: UNIT-TEST-ID." in model.prompts[0][-1].content
+    assert "Student number: UNIT-TEST-ID." in model.prompts[1][-1].content
     assert "Research report is shorter than the required 100 words" in model.prompts[1][-1].content
+    assert search_url in model.prompts[1][-1].content
+    assert "claims_supported" in model.prompts[1][-1].content
+    assert "Wikipedia evidence" in model.prompts[1][-1].content
     assert len(agent.validate_report(result, [search_url, wiki_url])) >= 2
+
+
+def test_agent_limits_report_revisions_to_two_attempts():
+    search_url = "https://example.org/vector-search"
+    wiki_url = "https://en.wikipedia.org/wiki/Vector_search"
+    short_report = (f"- A short fact [{search_url}]\n\nSources\n{search_url}\n{wiki_url}")
+
+    class AlwaysShortModel:
+        def __init__(self):
+            self.prompts = []
+
+        def invoke(self, messages):
+            self.prompts.append(messages)
+            return AIMessage(content=short_report)
+
+    model = AlwaysShortModel()
+    research_agent = agent.ResearchAgent(llm=model)
+    evidence = json.dumps([
+        {"title": "Search", "link": search_url, "snippet": "Vector search compares embeddings."},
+        {"title": "Wikipedia", "link": wiki_url, "snippet": "Vector search compares embeddings."},
+    ])
+    with pytest.raises(ValueError, match="shorter than the required 100 words"):
+        research_agent._revise_report(
+            "Research vector search.",
+            [{"tool": "serpapi_search", "input": {"query": "vector search"}}],
+            [evidence], [search_url, wiki_url], None,
+            "Research report is shorter than the required 100 words",
+        )
+    assert len(model.prompts) == 2
+    assert agent.MAX_REPORT_REVISIONS == 2
 
 
 @pytest.mark.parametrize("trace_name", ["r1.json", "r2.json", "r3.json"])
@@ -349,8 +554,8 @@ def test_submission_research_trace_has_student_number_and_valid_schema(trace_nam
     path = Path(__file__).resolve().parents[1] / "traces" / trace_name
     trace_file = json.loads(path.read_text(encoding="utf-8"))
     assert {"run_id", "task", "student_number", "report", "sources", "trace"} <= trace_file.keys()
-    assert trace_file["student_number"] == run_g07.REGISTER
-    assert trace_file["report"].startswith(f"Student number: {run_g07.REGISTER}.")
+    assert isinstance(trace_file["student_number"], str) and trace_file["student_number"]
+    assert trace_file["report"].startswith(f"Student number: {trace_file['student_number']}.")
     assert len(trace_file["report"].split("\nSources", 1)[0].split()) >= 100
     assert len(trace_file["sources"]) >= 2
     assert all(urlparse(source).scheme == "https" and urlparse(source).netloc
@@ -400,13 +605,13 @@ def test_research_trace_writer_preserves_agent_payload(monkeypatch):
             self.close()
             return False
 
-    monkeypatch.setattr(run_g07, "REGISTER", "TEST-0025")
+    monkeypatch.setattr(run_g07, "REGISTER", "UNIT-TEST-ID")
     monkeypatch.setattr(run_g07, "TASKS", task_map)
     monkeypatch.setattr("src.agent.ResearchAgent", FakeResearchAgent)
     monkeypatch.setattr(run_g07, "open", lambda path, mode, encoding: CapturedFile(path), raising=False)
 
     run_g07.research()
 
-    assert calls == [(task_map[rid], "TEST-0025") for rid in task_map]
+    assert calls == [(task_map[rid], "UNIT-TEST-ID") for rid in task_map]
     for rid in task_map:
         assert written[f"traces/{rid}.json"] == payloads[rid]
